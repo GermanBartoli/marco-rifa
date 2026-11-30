@@ -73,3 +73,16 @@
 #mensaje-comprador { display:block; margin-top:.6rem; padding:.5rem; text-align:center; background:#e4f3e9; color:#185d37; border-radius:8px; font-weight:650; }
 #mensaje-comprador[href]:hover { text-decoration:underline; }
 #mensaje-comprador[aria-disabled="true"] { background:#efedee; color:#686169; }
+
+@media (max-width: 700px), (max-height: 520px) {
+  #nube, #nube.encima {
+    position: fixed;
+    width: min(23rem, calc(100% - 2rem));
+    transform: translate(-50%, -50%);
+  }
+  #nube::before { display: none; }
+  #comprador { display: flex; flex-direction: column; }
+  #comprador > * { flex-shrink: 0; }
+  #comprador .campos-comprador { flex: 0 1 auto; overflow-y: auto; min-height: 3rem; }
+  #mensaje-comprador, #comprador button:not(#cerrar) { min-height: 44px; }
+}

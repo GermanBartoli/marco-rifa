@@ -53,16 +53,18 @@
       <form id="comprador">
         <button type="button" id="cerrar" aria-label="Cerrar ficha">×</button>
         <h3 id="titulo" tabindex="-1"></h3><p id="vencimiento"></p>
-        <label>Nombre<input name="nombre" required maxlength="80"></label>
-        <label>Apellido (opcional)<input name="apellido" maxlength="80"></label>
-        <label>WhatsApp
-          <span class="telefono-comprador"><span id="prefijo">+54</span><input type="tel" name="contacto" required placeholder="351 123 4567"></span>
-        </label>
-        <label>Estado<select name="accion">
-          <option value="guardar">Conservar estado</option><option value="reservar">Reservado por Marco</option>
-          <option value="revisar">Comprobante en revisión</option><option value="pagar">Vendido</option>
-          <option value="liberar">Liberar número</option>
-        </select></label>
+        <div class="campos-comprador">
+          <label>Nombre<input name="nombre" required maxlength="80"></label>
+          <label>Apellido (opcional)<input name="apellido" maxlength="80"></label>
+          <label>WhatsApp
+            <span class="telefono-comprador"><span id="prefijo">+54</span><input type="tel" name="contacto" required placeholder="351 123 4567"></span>
+          </label>
+          <label>Estado<select name="accion">
+            <option value="guardar">Conservar estado</option><option value="reservar">Reservado por Marco</option>
+            <option value="revisar">Comprobante en revisión</option><option value="pagar">Vendido</option>
+            <option value="liberar">Liberar número</option>
+          </select></label>
+        </div>
         <a id="mensaje-comprador" target="_blank" rel="noopener noreferrer" aria-disabled="true">Enviar por WhatsApp ↗</a>
         <button>Guardar</button>
       </form>
@@ -92,6 +94,15 @@
     function ubicar() {
       const boton = ancla();
       if (nube.hidden || !boton) return;
+      if (matchMedia("(max-width: 700px), (max-height: 520px)").matches) {
+        const vista = window.visualViewport;
+        const alto = vista?.height ?? innerHeight;
+        const ancho = vista?.width ?? innerWidth;
+        nube.style.left = ((vista?.offsetLeft ?? 0) + ancho / 2) + "px";
+        nube.style.top = ((vista?.offsetTop ?? 0) + alto / 2) + "px";
+        formulario.style.maxHeight = Math.max(0, alto - 32) + "px";
+        return;
+      }
       const centro = boton.offsetLeft + boton.offsetWidth / 2;
       const izquierda = Math.max(0, Math.min(centro - nube.offsetWidth / 2, tablero.clientWidth - nube.offsetWidth));
       const rect = boton.getBoundingClientRect();
@@ -131,6 +142,8 @@
       abrirFicha(fila);
     };
     window.addEventListener("resize", ubicar);
+    window.visualViewport?.addEventListener("resize", ubicar);
+    window.visualViewport?.addEventListener("scroll", ubicar);
     function marcar() {
       completar.hidden = !multiple.checked;
       completar.disabled = !seleccion.size;
