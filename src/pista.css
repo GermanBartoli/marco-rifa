@@ -1661,3 +1661,44 @@ body:has(#visor-marca[open]) {
     justify-content: center;
   }
 }
+
+#exito-reserva {
+  box-sizing: border-box;
+  width: min(92vw, 420px);
+  max-height: 90dvh;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  background: var(--papel);
+  color: var(--negro);
+  text-align: center;
+}
+#exito-reserva h2 { margin: 12px 0 8px; font: 700 32px/1.1 Pista, sans-serif; }
+#numeros-apartados { margin: 0; }
+.tilde-reserva { display: block; width: 64px; height: 64px; margin: 0 auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #exito-reserva[open] .tilde-reserva path {
+    stroke-dasharray: 1;
+    animation: dibujar-tilde 450ms ease-out both;
+  }
+}
+@keyframes dibujar-tilde { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ayuda-comprobante { margin: 18px 0 12px; color: #576370; font-size: 14px; }
+#exito-reserva #chat-reserva {
+  display: block;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #176341;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+#cerrar-exito {
+  float: none;
+  margin-top: 6px;
+  padding: 12px 24px;
+  color: var(--negro);
+  font: inherit;
+  cursor: pointer;
+}

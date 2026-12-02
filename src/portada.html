@@ -586,8 +586,19 @@
             autocomplete="tel" /></label
         ><button class="boton">Apartar por 24 horas y abrir WhatsApp</button>
       </form>
-      <a id="chat-reserva" target="_blank" rel="noopener noreferrer" hidden>Abrir WhatsApp de Marco para adjuntar el comprobante ↗</a>
       <p id="resultado" role="status"></p>
+    </dialog>
+    <dialog id="exito-reserva" aria-labelledby="titulo-exito" aria-describedby="numeros-apartados">
+      <svg class="tilde-reserva" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#e5f6ed"/>
+        <path d="m17 32 10 10 20-21" fill="none" stroke="#197349" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+      </svg>
+      <h2 id="titulo-exito">¡Reserva confirmada!</h2>
+      <p id="numeros-apartados"></p>
+      <p class="ayuda-comprobante">Si todavía no enviaste el comprobante, podés hacerlo por WhatsApp.</p>
+      <a id="chat-reserva" rel="noreferrer">Enviar comprobante a Marco por WhatsApp</a>
+      <button id="cerrar-exito" type="button">Cerrar</button>
     </dialog>
     <script>
       const $ = (id) => document.getElementById(id);
@@ -912,8 +923,7 @@
           $("modo").textContent = edicion.abierta ? "Reservas abiertas." : "La edición está cerrada.";
           $("cuenta").textContent = numeros.filter(n => n.estado === "disponible").length + " de " + numeros.length + " disponibles";
           if (ocupados.length) $("aviso").textContent = "Ya se ocuparon: " + ocupados.map(formatoNumero).join(", ");
-          if (!$("chat-reserva").hidden && ficha.open) dibujar();
-          else sincronizarSeleccion();
+          sincronizarSeleccion();
           $("grilla").style.minHeight = "";
           if (foco) enfocarNumero(foco);
         } catch {
@@ -922,7 +932,6 @@
       }
       $("libres").onchange = dibujar;
       $("revisar").onclick = () => {
-        $("chat-reserva").hidden = true;
         $("resultado").textContent = "";
         sincronizarSeleccion();
         ficha.showModal();
@@ -935,6 +944,7 @@
           e.clientY < r.top || e.clientY >= r.bottom)) ficha.close();
       };
       ficha.onclose = sincronizarSeleccion;
+      $("cerrar-exito").onclick = () => $("exito-reserva").close();
       formulario.onsubmit = async e => {
         e.preventDefault();
         if (enviando || !seleccion.size) return;
@@ -967,12 +977,16 @@
           seleccion.clear();
           sincronizarSeleccion();
           formulario.reset();
-          mostrarNumeros(elegidos);
-          $("agregar").hidden = true;
-          mostrarImporte(elegidos.length, d.total);
-          $("resultado").textContent = "Apartados por 24 horas. Adjuntá el comprobante en WhatsApp.";
-          chat.hidden = false;
-          if (ventanaChat && !ventanaChat.closed) ventanaChat.location.replace(chat.href);
+          $("numeros-apartados").textContent = elegidos.length === 1
+            ? "El número " + lista + " quedó apartado por 24 horas."
+            : "Los números " + lista + " quedaron apartados por 24 horas.";
+          ficha.close();
+          $("exito-reserva").showModal();
+          try {
+            if (ventanaChat && !ventanaChat.closed) ventanaChat.location.replace(chat.href);
+          } catch {
+            // El enlace del modal permite abrir WhatsApp si el navegador impide la redirección.
+          }
           await cargar();
         } catch (err) {
           if (ventanaChat && !ventanaChat.closed) ventanaChat.close();
