@@ -42,6 +42,7 @@
       </dialog>
       <p id="estado" role="status"></p>
       <div id="leyenda" class="leyenda-estados"></div>
+      <p id="disponibles" role="status" hidden></p>
       <div class="opciones-numeros">
         <label><input id="multiple" type="checkbox"> Seleccionar varios números</label>
         <button id="completar" hidden>Completar datos</button>
@@ -279,6 +280,10 @@
           b.onclick = () => { if (!guardando) editar(fila); };
           return b;
         }));
+        const disponibles = obtener("disponibles");
+        const total = filas.filter(fila => fila.estado === "disponible").length;
+        disponibles.textContent = total === 1 ? "1 número disponible" : total + " números disponibles";
+        disponibles.hidden = false;
         listarPendientes(filas, "apartado", "apartados", "reservas-rapidas");
         listarPendientes(filas, "reservado", "reservados", "ventas-pendientes");
         const elegidos = actual ? [actual] : [...seleccion.values()];
