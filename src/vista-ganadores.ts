@@ -16,7 +16,7 @@ function seccion(panel: boolean) {
     <img width="76" height="64" loading="lazy" alt="" src="${sitio}/${imagen}">
     <div class="premio-nombre"><strong>${nombre}</strong><small>${marca}</small></div>
     <div class="resultado-premio"><span class="boleto" hidden></span><strong class="titular">Por sortear</strong></div>
-    ${panel ? '<button class="accion-sorteo" hidden disabled>Sortear premio</button><div class="contacto-ganador" hidden><a class="contactar" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a><button class="copiar-mensaje" type="button">Copiar mensaje</button><textarea aria-label="Mensaje para copiar" readonly hidden></textarea><small role="status"></small></div>' : ""}
+    ${panel ? '<button class="accion-sorteo" hidden disabled>Sortear premio</button><div class="contacto-ganador" hidden><a class="contactar" rel="noopener noreferrer">Escribir por WhatsApp</a><button class="copiar-mensaje" type="button">Copiar mensaje</button><textarea aria-label="Mensaje para copiar" readonly hidden></textarea><small role="status"></small></div>' : ""}
   </li>`).join("");
   return `<style>${estilo}</style><section id="ganadores" data-panel="${panel}" aria-labelledby="titulo-ganadores">
     <dialog class="celebracion" aria-labelledby="nombre-celebrado" aria-describedby="premio-celebrado numero-celebrado">

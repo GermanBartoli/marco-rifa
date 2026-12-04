@@ -95,7 +95,7 @@
         if (!contacto.hidden) {
           const saludo = "¡Hola, " + ganador.nombre.split(" ")[0] + "! Soy Marco. Te escribo por el número " + numero(ganador.numero) + " de la rifa.\n\n";
           const mensaje = saludo + mensajes[premio - 1];
-          const destino = movil ? "https://wa.me/" + ganador.contacto + "?text=" : "https://web.whatsapp.com/send?phone=" + ganador.contacto + "&text=";
+          const destino = movil ? "https://wa.me/" + ganador.contacto + "?text=" : "whatsapp://send?phone=" + ganador.contacto + "&text=";
           enlace.href = destino + encodeURIComponent(mensaje);
           contacto.querySelector("textarea").value = mensaje;
           enlace.setAttribute("aria-label", "Escribirle a " + ganador.nombre + " por WhatsApp");
