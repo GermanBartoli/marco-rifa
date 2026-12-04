@@ -10,6 +10,42 @@
   let resultados = [], listo = false, ocupado = false, lectura = 0;
   const numero = valor => String(valor).padStart(3, "0");
   const animaciones = new WeakMap();
+  const fiesta = seccion.querySelector(".celebracion");
+  let pendientes = [], cierre;
+  function siguienteGanador() {
+    if (!fiesta || fiesta.open || !pendientes.length) return;
+    const ganador = pendientes.shift();
+    fiesta.dataset.resultado = ganador.id;
+    const premio = filas[ganador.premio - 1].querySelector(".premio-nombre strong").textContent;
+    fiesta.querySelector(".premio-en-vivo").textContent = ganador.premio + ".º premio · " + premio;
+    fiesta.querySelector(".nombre-en-vivo").textContent = ganador.nombre;
+    fiesta.querySelector(".numero-en-vivo").textContent = "N.º " + numero(ganador.numero);
+    fiesta.showModal();
+    const lluvia = fiesta.querySelector(".lluvia");
+    const colores = ["#ffce63", "#ffeaca", "#70d4ff", "#fc6988", "#4ed5b0", "#fff"];
+    const piezas = document.createDocumentFragment();
+    for (let i = 0; i < 160; i++) {
+      const pieza = document.createElement("i");
+      const tamano = 5 + Math.random() * 8;
+      Object.assign(pieza.style, {
+        left: Math.random() * 100 + "%", width: tamano + "px", height: tamano * 1.8 + "px",
+        backgroundColor: colores[i % colores.length], borderRadius: i % 4 === 0 ? "50%" : "1px",
+      });
+      pieza.style.setProperty("--altura", Math.random() * 98 + "%");
+      pieza.style.setProperty("--duracion", 2.3 + Math.random() * 2 + "s");
+      pieza.style.setProperty("--demora", Math.random() * 3.8 - .9 + "s");
+      pieza.style.setProperty("--deriva", (Math.random() - .5) * 30 + "vw");
+      pieza.style.setProperty("--giro", (Math.random() - .5) * 1300 + "deg");
+      piezas.append(pieza);
+    }
+    lluvia.replaceChildren(piezas);
+    cierre = setTimeout(() => fiesta.close(), 8500);
+  }
+  fiesta?.addEventListener("close", () => {
+    clearTimeout(cierre);
+    fiesta.querySelector(".lluvia").replaceChildren();
+    siguienteGanador();
+  });
   function revelarNumero(boleto, ganador) {
     const final = numero(ganador.numero);
     let inicio;
@@ -57,6 +93,12 @@
     }
     seccion.querySelector(".avance").textContent = ultimo ? ultimo.premio + ".º premio · " + nuevos.length + " de 5 sorteados" : "A la espera del primer ganador";
     if (exportar) exportar.disabled = !nuevos.length;
+    if (fiesta && listo) {
+      pendientes = pendientes.filter(g => nuevos.some(n => n.id === g.id));
+      pendientes.push(...nuevos.filter(n => !resultados.some(g => g.id === n.id)).sort((a,b) => a.fecha.localeCompare(b.fecha)));
+      if (fiesta.open && !nuevos.some(n => n.id === fiesta.dataset.resultado)) fiesta.close();
+      else siguienteGanador();
+    }
     resultados = nuevos;
     listo = true;
   }

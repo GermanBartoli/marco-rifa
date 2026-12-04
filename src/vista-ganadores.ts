@@ -19,6 +19,11 @@ function seccion(panel: boolean) {
     ${panel ? '<button class="accion-sorteo" disabled></button>' : ""}
   </li>`).join("");
   return `<style>${estilo}</style><section id="ganadores" data-panel="${panel}" aria-labelledby="titulo-ganadores">
+    ${panel ? "" : `<dialog class="celebracion" aria-labelledby="nombre-celebrado" aria-describedby="premio-celebrado numero-celebrado">
+      <div class="lluvia" aria-hidden="true"></div>
+      <div class="presentacion"><p class="premio-en-vivo" id="premio-celebrado"></p>
+      <strong class="nombre-en-vivo" id="nombre-celebrado"></strong><span class="numero-en-vivo" id="numero-celebrado"></span></div>
+      <form method="dialog"><button autofocus>Cerrar</button></form></dialog>`}
     <div class="escenario"><div class="marcador"><h2 id="titulo-ganadores">Ganadores<span>.</span></h2>
     <p class="anuncio" aria-live="polite">Los cinco premios del sorteo de Marco.</p><p class="avance">Resultados en vivo</p></div></div>
     <div class="acta">${panel ? `<details open><summary>Reglas del sorteo</summary><p>Cada número vendido participa una vez. Identificamos a cada persona por su WhatsApp. Al ganar se excluyen sus demás números. Podés sortear los premios en cualquier orden. Eliminar un resultado lo retira de la página y vuelve a habilitar los números vendidos de esa persona.</p></details>` : ""}

@@ -23,3 +23,35 @@
 @keyframes nombre-premio{0%{opacity:0;transform:translateY(16px)}35%{opacity:0}100%{opacity:1;transform:none}}
 @media(max-width:650px){#ganadores .escenario{min-height:190px}#ganadores .marcador{max-width:79%}#ganadores li,#ganadores[data-panel=true] li{grid-template-columns:32px 45px 1fr;gap:5px 10px}#ganadores li img{width:45px;height:45px}#ganadores .resultado-premio{grid-column:3;text-align:left}#ganadores .accion-sorteo{grid-column:3;justify-self:start}}
 @media(prefers-reduced-motion:reduce){#ganadores *,#ganadores :before{animation:none!important}}
+
+#ganadores .celebracion {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 72%, #273c55, #101e32 65%, #07101e);
+  text-align: center;
+}
+#ganadores .celebracion[open] { display: grid; }
+.celebracion::backdrop { background: #101e32; }
+.celebracion .lluvia { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.celebracion .lluvia i { position: absolute; top: -5vh; animation: caer-confeti var(--duracion) var(--demora) linear both; }
+@keyframes caer-confeti {
+  from { transform: translate3d(0,-5vh,0) rotate(0); }
+  to { transform: translate3d(var(--deriva),115vh,0) rotateZ(var(--giro)) rotateY(650deg); }
+}
+.celebracion .presentacion { position: relative; align-self: safe center; margin: auto; width: min(94%, 76rem); padding: 4.3rem 0; overflow-wrap: anywhere; }
+.celebracion .premio-en-vivo { color: #ffdf96; font-weight: 700; font-size: clamp(1.1rem,3.3vw,2.9rem); }
+.celebracion .nombre-en-vivo { display: block; color: white; font: 800 clamp(3rem,10vw,10rem)/.98 Pista,Arial,sans-serif; margin: .21em 0 .32em; text-wrap: balance; text-shadow: 0 3px 18px #101e32; }
+.celebracion .numero-en-vivo { display: inline-block; padding: .05em .48em .12em; border-block: 2px solid #ebc66e; color: #ffdf96; font: 800 clamp(2rem,6.5vw,6rem)/1.2 Pista,Arial,sans-serif; }
+.celebracion[open] .presentacion { animation: revelar-en-vivo .8s cubic-bezier(.16,1,.3,1) both; }
+@keyframes revelar-en-vivo { from { opacity: 0; transform: translateY(2rem) scale(.86); } to { opacity: 1; transform: none; } }
+#ganadores .celebracion button { position: fixed; z-index: 1; top: max(14px,env(safe-area-inset-top)); right: max(14px,env(safe-area-inset-right)); border: 1px solid #98aabb; border-radius: 2em; }
+@media (prefers-reduced-motion: reduce) { .celebracion .lluvia i { top: var(--altura); opacity: .52; transform: rotate(25deg); } }
