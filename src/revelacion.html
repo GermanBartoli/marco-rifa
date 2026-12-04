@@ -7,6 +7,7 @@
   const aviso = seccion.querySelector(".mensaje-sorteo");
   const anuncio = seccion.querySelector(".anuncio");
   const descargas = seccion.querySelectorAll("[data-formato]");
+  const movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const mensajes = [
     "¡Saliste en el primer premio! ✨ Te ganaste el plan de tres meses de Solaz Club. Me da mucha alegría imaginar que uno de los números de esta rifa se va a transformar en tres meses de entrenamiento para vos. Ojalá disfrutes cada visita al club y encuentres un ratito para dedicarte a vos. Cuando puedas, contestame por acá y coordinamos cómo activar el plan. ¡Gracias de corazón por acompañarme! Un abrazo, Marco.",
     "¡Ese número merece un aplauso y una buena parrilla! ♨ Ganaste los 5 kg de asado de La Granja de Tello, el segundo premio de la rifa. Espero que los disfrutes en una mesa rodeada de tu gente, de esas donde la sobremesa dura más que el almuerzo. Gracias por participar y por darme una mano con la rifa. Escribime cuando tengas un ratito y vemos cómo coordinar la entrega. ¡Un abrazo grande! Marco.",
@@ -89,10 +90,14 @@
         boton.hidden = !!ganador;
         boton.disabled = ocupado || !!ganador;
         const enlace = fila.querySelector(".contactar");
-        enlace.hidden = !ganador || !/^[1-9]\d{6,14}$/.test(ganador.contacto);
-        if (!enlace.hidden) {
+        const contacto = fila.querySelector(".contacto-ganador");
+        contacto.hidden = !ganador || !/^[1-9]\d{6,14}$/.test(ganador.contacto);
+        if (!contacto.hidden) {
           const saludo = "¡Hola, " + ganador.nombre.split(" ")[0] + "! Soy Marco. Te escribo por el número " + numero(ganador.numero) + " de la rifa.\n\n";
-          enlace.href = "https://wa.me/" + ganador.contacto + "?text=" + encodeURIComponent(saludo + mensajes[premio - 1]);
+          const mensaje = saludo + mensajes[premio - 1];
+          const destino = movil ? "https://wa.me/" + ganador.contacto + "?text=" : "https://web.whatsapp.com/send?phone=" + ganador.contacto + "&text=";
+          enlace.href = destino + encodeURIComponent(mensaje);
+          contacto.querySelector("textarea").value = mensaje;
           enlace.setAttribute("aria-label", "Escribirle a " + ganador.nombre + " por WhatsApp");
         }
       }
@@ -130,7 +135,20 @@
     catch { aviso.dataset.error = "lectura"; aviso.textContent = "Reconectando con el sorteo…"; }
   }
   for (const fila of filas) {
-    fila.querySelector("button")?.addEventListener("click", async () => {
+    fila.querySelector(".copiar-mensaje")?.addEventListener("click", async () => {
+      const campo = fila.querySelector("textarea");
+      const estado = fila.querySelector(".contacto-ganador [role=status]");
+      try {
+        await navigator.clipboard.writeText(campo.value);
+        estado.textContent = "Mensaje copiado.";
+      } catch {
+        campo.hidden = false;
+        campo.focus();
+        campo.select();
+        estado.textContent = "Copiá el texto seleccionado.";
+      }
+    });
+    fila.querySelector(".accion-sorteo")?.addEventListener("click", async () => {
       if (ocupado || !listo) return;
       const premio = Number(fila.dataset.premio);
       const previo = resultados.find(g => g.premio === premio);
