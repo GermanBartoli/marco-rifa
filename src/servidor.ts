@@ -1,3 +1,6 @@
+import { resultados, operarSorteo } from "./sorteo";
+import esquemaGanadores from "../db/ganadores.sql";
+import { seccionGanadores, panelGanadores } from "./vista-ganadores";
 import portada from "./portada.html";
 import portadaSocial from "../originales/portada-social.jpg";
 import miniaturaGris from "../originales/marco-fondo-gris-social.jpg";
@@ -140,9 +143,12 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
           "WWW-Authenticate": 'Basic realm="Marco Rifa", charset="UTF-8"',
         },
       });
+    if (leer && ruta === "/admin/ganadores") return recurso(panelGanadores, "text/html");
+    if (leer && ruta === "/admin/ganadores/datos") return resultados(env.DB);
+    if (ejecutar && ruta === "/admin/ganadores") return operarSorteo(req, env.DB);
     if (leer && ruta === "/admin") return recurso(panel.replace("/*ESTADOS*/null", JSON.stringify(estados)), "text/html");
     if (ejecutar && ruta === "/admin/inicializar") {
-      const consultas = esquema
+      const consultas = (esquema + esquemaGanadores)
         .split(";")
         .map((s) => s.trim())
         .filter(Boolean);
@@ -256,9 +262,10 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
     if (archivo.ok) respuesta.headers.set("Content-Type", "video/mp4");
     return respuesta;
   }
+  if (leer && ruta === "/api/ganadores") return resultados(env.DB);
   if (leer && ruta === "/favicon.svg") return recurso(icono, "image/svg+xml");
   if (leer && ruta === "/") {
-    const original = recurso(portada.replace("/*ESTADOS*/null", JSON.stringify(estados)), "text/html");
+    const original = recurso(portada.replace("<!--GANADORES-->", () => seccionGanadores).replace("/*ESTADOS*/null", JSON.stringify(estados)), "text/html");
     const cambios = await env.DB.prepare(
       "SELECT encabezado,destacado,descripcion,historia FROM marco_rifa_portada WHERE edicion=1",
     ).first<Record<string,string>>().catch(() => null);

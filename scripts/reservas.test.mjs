@@ -171,5 +171,25 @@ test("Edición, disponibilidad, vencimiento y confirmación de pago", async t =>
   assert.ok(lote.every(fila => fila.nombre === "Luz" && fila.estado === "pagado" && fila.version === 1));
   assert.equal((await actualizar({ ...manual, numero: 26 })).status, 409);
   assert.equal((await asignar(rango(100, 81))).status, 400);
+  sqlite.exec("UPDATE marco_rifa_numeros SET estado='disponible'");
+  sqlite.exec("UPDATE marco_rifa_numeros SET estado='pagado',nombre='Ana',contacto='5491111111111' WHERE numero IN (1,2)");
+  const operar = (premio, accion, id) => pedir("/admin/ganadores", {premio, accion, id}, true);
+  const leerGanadores = async () => (await pedir("/api/ganadores")).json();
+  assert.equal((await pedir("/admin/ganadores", {premio:1, accion:"sortear"})).status, 401);
+  assert.equal((await operar(1, "sortear")).status, 201);
+  const [ganadora] = await leerGanadores();
+  assert.equal(ganadora.numerosHabilitados, 2);
+  assert.equal(ganadora.nombre.startsWith("Ana"), true);
+  assert.equal("contacto" in ganadora, false);
+  assert.equal((await operar(2, "sortear")).status, 409);
+  assert.equal((await operar(1, "eliminar", "desactualizado")).status, 409);
+  assert.equal((await operar(1, "eliminar", ganadora.id)).status, 200);
+  assert.deepEqual(await leerGanadores(), []);
+  for (let premio = 1; premio <= 5; premio++) {
+    sqlite.prepare("UPDATE marco_rifa_numeros SET estado='pagado',nombre='Prueba',contacto=? WHERE numero=?").run("549222222222" + premio, 10 + premio);
+    assert.equal((await operar(premio, "sortear")).status, 201);
+    assert.equal((await operar(premio, "sortear")).status, 409);
+  }
+  assert.equal((await leerGanadores()).length, 5);
   sqlite.close();
 });

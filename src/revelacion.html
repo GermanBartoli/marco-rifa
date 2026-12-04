@@ -1,0 +1,104 @@
+<script>
+(() => {
+  const seccion = document.getElementById("ganadores");
+  const panel = seccion.dataset.panel === "true";
+  const base = "/panel/rifa/ganadores";
+  const filas = [...seccion.querySelectorAll("[data-premio]")];
+  const aviso = seccion.querySelector(".mensaje-sorteo");
+  const anuncio = seccion.querySelector(".anuncio");
+  const exportar = seccion.querySelector(".exportar");
+  let resultados = [], listo = false, ocupado = false, lectura = 0;
+  const numero = valor => String(valor).padStart(3, "0");
+  const animaciones = new WeakMap();
+  function revelarNumero(boleto, ganador) {
+    const final = numero(ganador.numero);
+    let inicio;
+    function avanzar(ahora) {
+      inicio ??= ahora;
+      const paso = Math.min(3, Math.floor((ahora - inicio) / 240));
+      boleto.textContent = "N.º " + final.slice(0, paso) + "—".repeat(3 - paso);
+      if (paso < 3) animaciones.set(boleto, requestAnimationFrame(avanzar));
+    }
+    animaciones.set(boleto, requestAnimationFrame(avanzar));
+  }
+  function mostrar(nuevos) {
+    for (const fila of filas) {
+      const premio = Number(fila.dataset.premio);
+      const ganador = nuevos.find(g => g.premio === premio);
+      const anterior = resultados.find(g => g.premio === premio);
+      const cambio = ganador?.id !== anterior?.id;
+      fila.classList.toggle("resuelto", !!ganador);
+      if (!listo || cambio) {
+        fila.querySelector(".titular").textContent = ganador?.nombre || "Por sortear";
+        const boleto = fila.querySelector(".boleto");
+        cancelAnimationFrame(animaciones.get(boleto));
+        boleto.hidden = !ganador;
+        boleto.textContent = ganador ? "N.º " + numero(ganador.numero) : "";
+        fila.classList.remove("revelado");
+        if (ganador && listo) {
+          void fila.offsetWidth;
+          fila.classList.add("revelado");
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches) revelarNumero(boleto, ganador);
+        }
+      }
+      if (panel) {
+        const boton = fila.querySelector("button");
+        boton.textContent = ganador ? "Eliminar resultado" : "Sortear premio";
+        boton.disabled = ocupado;
+        boton.setAttribute("aria-label", boton.textContent + " " + premio);
+      }
+    }
+    const ultimo = [...nuevos].sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
+    const titular = ultimo ? ultimo.nombre + " · N.º " + numero(ultimo.numero) : "Los cinco premios del sorteo de Marco.";
+    if (anuncio.textContent !== titular) {
+      anuncio.textContent = titular;
+      anuncio.classList.remove("entrada");
+      if (listo && ultimo) { void anuncio.offsetWidth; anuncio.classList.add("entrada"); }
+    }
+    seccion.querySelector(".avance").textContent = ultimo ? ultimo.premio + ".º premio · " + nuevos.length + " de 5 sorteados" : "A la espera del primer ganador";
+    if (exportar) exportar.disabled = !nuevos.length;
+    resultados = nuevos;
+    listo = true;
+  }
+  async function leer() {
+    const turno = ++lectura;
+    const r = await fetch(panel ? base + "/datos" : "/api/ganadores", {cache:"no-store"});
+    if (!r.ok) throw Error();
+    const nuevos = await r.json();
+    if (turno !== lectura) return;
+    mostrar(nuevos);
+    if (!ocupado && aviso.dataset.error === "lectura") aviso.textContent = "";
+  }
+  async function refrescar() {
+    if (document.hidden || ocupado) return;
+    try { await leer(); }
+    catch { aviso.dataset.error = "lectura"; aviso.textContent = "Reconectando con el sorteo…"; }
+  }
+  for (const fila of filas) {
+    fila.querySelector("button")?.addEventListener("click", async () => {
+      if (ocupado || !listo) return;
+      const premio = Number(fila.dataset.premio);
+      const previo = resultados.find(g => g.premio === premio);
+      if (previo && !confirm("¿Eliminar el resultado del premio " + premio + " de la página pública?")) return;
+      ocupado = true; ++lectura;
+      for (const boton of seccion.querySelectorAll(".accion-sorteo")) boton.disabled = true;
+      aviso.dataset.error = "";
+      try {
+        const respuesta = await fetch(base, {method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({premio,accion:previo ? "eliminar" : "sortear",id:previo?.id})});
+        aviso.textContent = await respuesta.json();
+      } catch { aviso.textContent = "Verificá el resultado antes de volver a intentar."; }
+      finally { ocupado = false; listo = true; await refrescar(); }
+    });
+  }
+  exportar?.addEventListener("click", () => {
+    const datos = resultados.map(g => ({...g, descripcion: filas[g.premio-1].querySelector(".premio-nombre strong").textContent}));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({metodo:"Web Crypto con muestreo por rechazo",ganadores:datos},null,2)],{type:"application/json"}));
+    const enlace = document.createElement("a"); enlace.href = url; enlace.download = "ganadores-rifa-marco.json"; enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  });
+  async function seguir() { await refrescar(); setTimeout(seguir, 4000); }
+  document.addEventListener("visibilitychange", refrescar);
+  seguir();
+})();
+</script>

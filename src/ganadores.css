@@ -1,0 +1,25 @@
+#ganadores{--tinta:#112139;--plata:#c6d5df;width:min(1500px,94%);margin:clamp(32px,6vw,92px) auto;color:var(--tinta);font-family:DM,Arial,sans-serif}
+#ganadores .escenario{isolation:isolate;position:relative;overflow:hidden;background:#101e32;color:white;min-height:220px;display:grid;align-items:end}
+#ganadores .escenario:before{content:"";position:absolute;z-index:-1;inset:0 0 0 39%;background:linear-gradient(90deg,#101e32,transparent 50%),url(https://marco-sorteo.bartoligerman497.workers.dev/marco-fondo-gris-social.jpg) center 40%/cover;opacity:.8}
+#ganadores .marcador{padding:clamp(22px,4vw,60px);max-width:69%}
+#ganadores h2{font:800 clamp(3rem,7vw,7rem)/.94 Pista,"Arial Narrow",Arial,sans-serif;letter-spacing:-.04em;text-transform:uppercase;margin:0;color:white}
+#ganadores h2 span{color:#9fb8d0}
+#ganadores .anuncio{font-size:clamp(1rem,2vw,1.65rem);line-height:1.2;margin:.6em 0;color:white;overflow-wrap:anywhere}
+#ganadores .avance{color:#dae4ed;font-size:.86rem;margin:.7rem 0 0}
+#ganadores ol{list-style:none;padding:0;margin:0}
+#ganadores li{display:grid;grid-template-columns:55px 76px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(9px,2vw,30px);padding:15px clamp(4px,2vw,28px);border-bottom:1px solid #bac6d2;position:relative;isolation:isolate;overflow:hidden}
+#ganadores li img{object-fit:cover;width:76px;height:60px;border-radius:2px;background:#e0e7ee}
+#ganadores .puesto{text-align:center}#ganadores .puesto span{display:block;font:800 2.1rem/1 Pista,Arial,sans-serif}#ganadores small{display:block;font-size:.77rem;color:#47576b}#ganadores .puesto small{font-size:.6rem;letter-spacing:.12em}
+#ganadores .premio-nombre strong,#ganadores .titular{font-size:clamp(1rem,1.7vw,1.6rem);line-height:1.1;overflow-wrap:anywhere}
+#ganadores .resultado-premio{text-align:right}#ganadores .boleto{display:block;font:700 .83rem/1.5 monospace;color:#385875}#ganadores [hidden]{display:none!important}
+#ganadores li:not(.resuelto) .titular{font-size:.95rem;font-weight:400;color:#526174}
+#ganadores details{padding:16px 0}#ganadores summary{cursor:pointer;font-weight:700}#ganadores details p{max-width:76ch}
+#ganadores .mensaje-sorteo:empty{display:none}
+#ganadores[data-panel=true] li{grid-template-columns:45px 76px 1fr 1fr auto}
+#ganadores button{padding:.65rem 1rem;cursor:pointer;background:var(--tinta);color:white;border:0;border-radius:3px;font:inherit}#ganadores button:disabled{opacity:.55;cursor:default}
+#ganadores .revelado:before{content:"";position:absolute;inset:0;z-index:-1;background:#c4d5e2;animation:barrido-premio 1.6s both}
+#ganadores .revelado .titular,#ganadores .entrada{display:block;animation:nombre-premio .9s both}
+@keyframes barrido-premio{0%{transform:translateX(-100%)}35%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes nombre-premio{0%{opacity:0;transform:translateY(16px)}35%{opacity:0}100%{opacity:1;transform:none}}
+@media(max-width:650px){#ganadores .escenario{min-height:190px}#ganadores .marcador{max-width:79%}#ganadores li,#ganadores[data-panel=true] li{grid-template-columns:32px 45px 1fr;gap:5px 10px}#ganadores li img{width:45px;height:45px}#ganadores .resultado-premio{grid-column:3;text-align:left}#ganadores .accion-sorteo{grid-column:3;justify-self:start}}
+@media(prefers-reduced-motion:reduce){#ganadores *,#ganadores :before{animation:none!important}}
