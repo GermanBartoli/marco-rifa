@@ -26,9 +26,9 @@ function seccion(panel: boolean) {
       <form method="dialog"><button autofocus>Cerrar</button></form></dialog>
     <div class="escenario"><div class="marcador"><h2 id="titulo-ganadores">Ganadores<span>.</span></h2>
     <p class="anuncio" aria-live="polite">Los cinco premios del sorteo de Marco.</p><p class="avance">Resultados en vivo</p></div></div>
-    <div class="acta">${panel ? `<details open><summary>Reglas del sorteo</summary><p>Cada número vendido participa una vez. Identificamos a cada persona por su WhatsApp. Al ganar se excluyen sus demás números. Podés sortear los premios en cualquier orden. Eliminar un resultado lo retira de la página y vuelve a habilitar los números vendidos de esa persona.</p></details>` : ""}
+    <div class="acta">${panel ? `<div class="info-sorteo"><strong>Reglas del sorteo</strong><p>Cada número vendido participa una vez. Identificamos a cada persona por su WhatsApp. Al ganar se excluyen sus demás números. Podés sortear los premios en cualquier orden. Eliminar un resultado lo retira de la página y vuelve a habilitar los números vendidos de esa persona.</p></div>` : ""}
     <ol>${filas}</ol><p class="mensaje-sorteo" role="status"></p>
-    <details><summary>Cómo se elige el número ganador</summary><p>El servidor genera un valor aleatorio con Web Crypto. Mediante muestreo por rechazo descarta los valores que darían ventaja a algún número. Así, cada número habilitado tiene la misma probabilidad de salir.</p></details>
+    <div class="info-sorteo"><strong>Cómo se elige el número ganador</strong><p>El servidor genera un valor aleatorio con Web Crypto. Mediante muestreo por rechazo descarta los valores que darían ventaja a algún número. Así, cada número habilitado tiene la misma probabilidad de salir.</p></div>
     ${panel ? '<button class="exportar" disabled>Exportar resultados (JSON)</button>' : ""}</div></section>${interaccion}`;
 }
 

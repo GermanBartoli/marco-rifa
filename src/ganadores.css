@@ -13,7 +13,7 @@
 #ganadores .premio-nombre strong,#ganadores .titular{font-size:clamp(1rem,1.7vw,1.6rem);line-height:1.1;overflow-wrap:anywhere}
 #ganadores .resultado-premio{text-align:right}#ganadores .boleto{display:block;font:700 .83rem/1.5 monospace;color:#385875}#ganadores [hidden]{display:none!important}
 #ganadores li:not(.resuelto) .titular{font-size:.95rem;font-weight:400;color:#526174}
-#ganadores details{padding:16px 0}#ganadores summary{cursor:pointer;font-weight:700}#ganadores details p{max-width:76ch}
+#ganadores .info-sorteo{padding:16px 0}#ganadores .info-sorteo p{max-width:76ch}
 #ganadores .mensaje-sorteo:empty{display:none}
 #ganadores[data-panel=true] li{grid-template-columns:45px 76px 1fr 1fr auto}
 #ganadores button{padding:.65rem 1rem;cursor:pointer;background:var(--tinta);color:white;border:0;border-radius:3px;font:inherit}#ganadores button:disabled{opacity:.55;cursor:default}
