@@ -86,3 +86,12 @@
   #comprador .campos-comprador { flex: 0 1 auto; overflow-y: auto; min-height: 3rem; }
   #mensaje-comprador, #comprador button:not(#cerrar) { min-height: 44px; }
 }
+
+.panel-marco section[hidden] { display:none; }
+.panel-marco .acciones-panel { display:flex; flex-wrap:wrap; }
+#vista-participantes label { display:block; font-weight:650; }
+#buscar { width:min(100%, 30rem); padding:.65rem; margin:.4rem 0; font:inherit; }
+.tabla-participantes { overflow-x:auto; }
+.tabla-participantes table { width:100%; border-collapse:collapse; }
+.tabla-participantes :is(th,td) { text-align:left; vertical-align:top; padding:.65rem; border-bottom:1px solid var(--borde); }
+.tabla-participantes a { display:inline-block; padding:.5rem .8rem; border-radius:8px; background:#e4f3e9; color:#185d37; font-weight:650; }

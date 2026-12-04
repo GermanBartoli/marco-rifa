@@ -9,11 +9,12 @@
     <a class="logo" href="https://marco-sorteo.bartoligerman497.workers.dev/">MARCO<span>SORTEO</span></a>
     <nav class="acciones-panel" aria-label="Navegación del panel">
       <a href="https://marco-sorteo.bartoligerman497.workers.dev/" target="_blank" rel="noopener" aria-label="Abrir rifa en otra pestaña">Abrir rifa <span aria-hidden="true">↗</span></a>
+      <a id="cambiar-vista" href="#participantes">Ver participantes</a>
       <a href="/panel">Volver al panel</a>
     </nav>
   </header>
   <main>
-    <section>
+    <section id="vista-tablero">
       <div class="encabezado-tablero">
       <small>Administración</small>
       <h1>Panel de Marco<span>.</span></h1>
@@ -70,6 +71,18 @@
         <button>Guardar</button>
       </form>
       </div>
+      </div>
+    </section>
+    <section id="vista-participantes" hidden>
+      <h1>Participantes<span>.</span></h1>
+      <label for="buscar">Buscar participantes</label>
+      <input id="buscar" type="search" placeholder="Nombre, teléfono, número, estado o referencia">
+      <p id="resultado" role="status">Cargando participantes…</p>
+      <div class="tabla-participantes">
+        <table aria-label="Participantes de la rifa">
+          <thead><tr><th scope="col">Participante</th><th scope="col">Teléfono</th><th scope="col">Números y reservas</th><th scope="col">Contacto</th></tr></thead>
+          <tbody id="participantes"></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -177,8 +190,7 @@
       abrirFicha(fila);
     }
     const contacto = formulario.elements.contacto, mensaje = obtener("mensaje-comprador");
-    function actualizarWhatsApp(formatear = false) {
-      const valor = contacto.value.trim();
+    function telefonoWhatsApp(valor) {
       const digitos = valor.replace(/\D/g, "").replace(/^00/, "");
       const internacional = /^(\+|00)/.test(valor);
       const nacional = digitos.match(/^549?(\d{10})$/)?.[1] ||
@@ -187,11 +199,15 @@
       if (/^\+?[\d ()-]+$/.test(valor)) {
         if (nacional) {
           destino = "549" + nacional;
-          if (formatear) contacto.value = nacional;
         } else if (internacional && !digitos.startsWith("54") && /^[1-9]\d{6,14}$/.test(digitos)) {
           destino = digitos;
         }
       }
+      return {destino, nacional};
+    }
+    function actualizarWhatsApp(formatear = false) {
+      const {destino, nacional} = telefonoWhatsApp(contacto.value.trim());
+      if (destino && nacional && formatear) contacto.value = nacional;
       obtener("prefijo").hidden = /^(\+|00)/.test(contacto.value.trim());
       mensaje.setAttribute("aria-disabled", String(!destino));
       if (destino) mensaje.href = "https://wa.me/" + destino;
@@ -221,9 +237,7 @@
       obtener("vencimiento").textContent = fila.vence ? "Apartado hasta " +
         new Date(fila.vence * 1000).toLocaleString("es-AR", {timeZone: "America/Argentina/Buenos_Aires"}) + " (Argentina)" : "";
       for (const campo of ["nombre", "apellido"]) formulario.elements[campo].value = fila[campo] || "";
-      const guardado = fila.contacto || "";
-      contacto.value = /^\d{11,15}$/.test(guardado) && !guardado.startsWith("54") && !guardado.startsWith("0")
-        ? "+" + guardado : guardado;
+      contacto.value = telefonoGuardado(fila.contacto || "");
       actualizarWhatsApp(true);
       formulario.elements.accion.value = disponible ? "reservar" : "guardar";
       ubicar();
@@ -263,6 +277,73 @@
         return boton;
       }));
     }
+    function telefonoGuardado(guardado) {
+      return /^\d{11,15}$/.test(guardado) && !guardado.startsWith("54") && !guardado.startsWith("0")
+        ? "+" + guardado : guardado;
+    }
+    const normalizar = texto => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+    const buscar = obtener("buscar"), cuerpo = obtener("participantes");
+    let participantes;
+    function agruparParticipantes(filas) {
+      const grupos = new Map();
+      for (const fila of filas) {
+        if (fila.estado === "disponible") continue;
+        const nombre = [fila.nombre, fila.apellido].filter(Boolean).join(" ");
+        const telefono = telefonoGuardado(fila.contacto || "");
+        const {destino} = telefonoWhatsApp(telefono);
+        const clave = JSON.stringify([nombre.toLowerCase(), destino || telefono || fila.numero]);
+        if (!grupos.has(clave)) grupos.set(clave, {nombre, telefono, destino, reservas: []});
+        const detalle = [formato(fila.numero), estados[fila.estado], fila.referencia];
+        if (fila.vence && fila.estado === "apartado") detalle.push("Vence " + new Date(fila.vence * 1000).toLocaleString("es-AR", {timeZone:"America/Argentina/Buenos_Aires"}));
+        grupos.get(clave).reservas.push(detalle.filter(Boolean).join(" · "));
+      }
+      return [...grupos.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    }
+    function mostrarParticipantes() {
+      if (!participantes) return;
+      const consulta = normalizar(buscar.value);
+      const palabras = consulta.split(/\s+/);
+      cuerpo.replaceChildren();
+      for (const persona of participantes) {
+        const datos = normalizar([persona.nombre, persona.telefono, persona.destino, ...persona.reservas].join(" "));
+        const telefono = /^[+\d ()-]+$/.test(consulta) && consulta.replace(/\D/g, "");
+        if (!palabras.every(p => datos.includes(p)) && !(telefono && persona.destino.includes(telefono))) continue;
+        const fila = cuerpo.insertRow();
+        fila.insertCell().textContent = persona.nombre || "Sin nombre";
+        fila.insertCell().textContent = persona.telefono || "—";
+        const numeros = fila.insertCell();
+        for (const reserva of persona.reservas) {
+          const linea = document.createElement("div");
+          linea.textContent = reserva;
+          numeros.append(linea);
+        }
+        const accion = fila.insertCell();
+        if (persona.destino) {
+          const enlace = document.createElement("a");
+          enlace.href = "https://wa.me/" + persona.destino;
+          enlace.target = "_blank";
+          enlace.rel = "noopener noreferrer";
+          enlace.textContent = "Contactar";
+          enlace.setAttribute("aria-label", "Contactar por WhatsApp a " + (persona.nombre || persona.telefono));
+          accion.append(enlace);
+        } else accion.textContent = "Sin WhatsApp";
+      }
+      const total = cuerpo.rows.length;
+      obtener("resultado").textContent = total ? total + (total === 1 ? " participante" : " participantes") :
+        participantes.length ? "No hay coincidencias." : "Todavía no hay participantes.";
+    }
+    function cambiarVista() {
+      const listar = location.hash === "#participantes";
+      obtener("vista-tablero").hidden = listar;
+      obtener("vista-participantes").hidden = !listar;
+      const enlace = obtener("cambiar-vista");
+      enlace.href = listar ? "#tablero" : "#participantes";
+      enlace.textContent = listar ? "Volver a los números" : "Ver participantes";
+      if (listar) { mostrarParticipantes(); buscar.focus(); }
+    }
+    buscar.addEventListener("input", mostrarParticipantes);
+    window.addEventListener("hashchange", cambiarVista);
+    cambiarVista();
     async function cargar() {
       const turno = ++lectura;
       try {
@@ -270,6 +351,8 @@
         if (!r.ok) throw Error();
         const filas = await r.json();
         if (turno !== lectura) return;
+        participantes = agruparParticipantes(filas);
+        if (!obtener("vista-participantes").hidden) mostrarParticipantes();
         obtener("tablero-marco").replaceChildren(...filas.map(fila => {
           const b = document.createElement("button");
           b.textContent = String(fila.numero).padStart(3, "0");
@@ -298,7 +381,13 @@
         }
         marcar();
         ubicar();
-      } catch { aviso.textContent = "No pudimos cargar el tablero."; }
+      } catch {
+        if (turno !== lectura) return;
+        participantes = undefined;
+        cuerpo.replaceChildren();
+        obtener("resultado").textContent = "No pudimos cargar los participantes. Recargá la página para reintentar.";
+        aviso.textContent = "No pudimos cargar el tablero.";
+      }
     }
     formulario.onsubmit = async e => {
       e.preventDefault();
