@@ -173,6 +173,7 @@ test("Edición, disponibilidad, vencimiento y confirmación de pago", async t =>
   assert.equal((await asignar(rango(100, 81))).status, 400);
   sqlite.exec("UPDATE marco_rifa_numeros SET estado='disponible'");
   sqlite.exec("UPDATE marco_rifa_numeros SET estado='pagado',nombre='Ana',contacto='5491111111111' WHERE numero IN (1,2)");
+  sqlite.exec("DROP TABLE marco_rifa_ganadores"); // Simula una edición creada antes del sorteo en vivo.
   const operar = (premio, accion, id) => pedir("/admin/ganadores", {premio, accion, id}, true);
   const leerGanadores = async () => (await pedir("/api/ganadores")).json();
   assert.equal((await pedir("/admin/ganadores", {premio:1, accion:"sortear"})).status, 401);

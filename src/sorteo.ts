@@ -1,8 +1,19 @@
+import esquemaGanadores from "../db/ganadores.sql";
+
+const basesPreparadas = new WeakSet<D1Database>();
+async function preparar(db: D1Database) {
+  if (basesPreparadas.has(db)) return;
+  const existe = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='marco_rifa_ganadores'").first();
+  if (!existe) await db.prepare(esquemaGanadores.trim()).run();
+  basesPreparadas.add(db);
+}
+
 const camposPublicos = "premio, numero, nombre, id, participantes_numeros AS numerosHabilitados, fecha";
 const responder = (valor: unknown, status = 200) =>
   Response.json(valor, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function resultados(db: D1Database) {
+  await preparar(db);
   const filas = await db.prepare("SELECT " + camposPublicos + " FROM marco_rifa_ganadores ORDER BY premio").all();
   return responder(filas.results);
 }
@@ -11,6 +22,7 @@ export async function operarSorteo(req: Request, db: D1Database) {
   const datos = await req.json<{ premio: number; accion: string; id?: string }>().catch(() => null);
   if (!datos || !Number.isInteger(datos.premio) || datos.premio < 1 || datos.premio > 5)
     return responder("Elegí uno de los cinco premios.", 400);
+  await preparar(db);
   const { premio, accion, id } = datos;
   if (accion === "eliminar" && typeof id === "string") {
     const borrado = await db.prepare("DELETE FROM marco_rifa_ganadores WHERE premio=? AND id=?").bind(premio, id).run();

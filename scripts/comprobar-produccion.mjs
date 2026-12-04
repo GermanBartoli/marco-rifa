@@ -13,6 +13,10 @@ async function comprobarAcceso(url) {
   assert.equal(destino.pathname, "/cdn-cgi/access/login/" + new URL(url).hostname);
 }
 
+const ganadores = await consultar("https://marco-sorteo.bartoligerman497.workers.dev/api/ganadores");
+assert.equal(ganadores.status, 200);
+assert.ok(Array.isArray(await ganadores.json()), "La tabla de ganadores debe estar disponible");
+
 const panel = "https://panel-rifa-marco.bartoligerman497.workers.dev/panel/rifa";
 const entrada = await consultar("https://marco-sorteo.bartoligerman497.workers.dev/admin");
 assert.equal(entrada.status, 303);

@@ -33,12 +33,6 @@ async function enviar(ruta, opciones) {
   const datos = await respuesta.json();
   if (!datos.success) throw new Error(JSON.stringify(datos.errors));
 }
-const migracion = await fetch(base.replace("/workers/scripts/", "/d1/database/") + metadata.bindings[0].id + "/query", {
-  method: "POST",
-  headers: { Authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN, "Content-Type": "application/json" },
-  body: JSON.stringify({ sql: await readFile("db/ganadores.sql", "utf8") }),
-});
-if (!migracion.ok || !(await migracion.json()).success) throw new Error("No se pudo preparar la tabla de ganadores.");
 const direccion = new FormData();
 direccion.set("metadata", JSON.stringify({
   main_module: "direccion-sorteo.mjs",
