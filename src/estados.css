@@ -95,3 +95,10 @@
 .tabla-participantes table { width:100%; border-collapse:collapse; }
 .tabla-participantes :is(th,td) { text-align:left; vertical-align:top; padding:.65rem; border-bottom:1px solid var(--borde); }
 .tabla-participantes a { display:inline-block; padding:.5rem .8rem; border-radius:8px; background:#e4f3e9; color:#185d37; font-weight:650; }
+
+.descargas-panel { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; margin:1rem 0 .5rem; }
+.descargas-panel button { color:white; border:0; border-radius:8px; padding:.65rem 1rem; font:inherit; font-weight:650; cursor:pointer; }
+.descargas-panel [data-descarga="excel"] { background:#185536; }
+.descargas-panel [data-descarga="pdf"] { background:#a12836; }
+.descargas-panel button:hover:enabled { filter:brightness(.9); }
+.descargas-panel button:disabled { opacity:.55; cursor:default; }

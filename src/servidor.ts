@@ -61,6 +61,8 @@ const imagenes = new Map<string, [Uint8Array, string]>([
   ["/magsuplementos.oficial.jpg", [mag, "image/jpeg"]],
 ]);
 
+declare const MODULO_DESCARGAS: string;
+
 interface Entorno {
   DB: D1Database;
   CLAVE_MARCO?: string;
@@ -270,6 +272,11 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
     return html.transform(original);
   }
   if (leer && ruta === "/pista.css") return recurso(pista + colores, "text/css");
+  if (leer && ruta === "/descargas.js") {
+    return new Response(MODULO_DESCARGAS, { headers: {
+      ...cabeceras, "Content-Type": "text/javascript; charset=utf-8", "Access-Control-Allow-Origin": "*",
+    } });
+  }
   if (leer && ruta === "/estilos.css") return recurso(estilos + colores, "text/css");
   if (leer && ruta === "/solaz.svg") return recurso(solaz, "image/svg+xml");
   const imagen = imagenes.get(ruta);

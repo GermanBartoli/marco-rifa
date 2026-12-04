@@ -14,6 +14,11 @@
     </nav>
   </header>
   <main>
+    <div class="descargas-panel" aria-label="Descargas de la vista" role="group">
+      <button type="button" data-descarga="excel" disabled>Descargar Excel</button>
+      <button type="button" data-descarga="pdf" disabled>Descargar PDF</button>
+      <span id="estado-descarga" role="status"></span>
+    </div>
     <section id="vista-tablero">
       <div class="encabezado-tablero">
       <small>Administración</small>
@@ -283,7 +288,8 @@
     }
     const normalizar = texto => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
     const buscar = obtener("buscar"), cuerpo = obtener("participantes");
-    let participantes;
+    let participantes, numeros;
+    let descargando = false;
     function agruparParticipantes(filas) {
       const grupos = new Map();
       for (const fila of filas) {
@@ -328,10 +334,52 @@
           accion.append(enlace);
         } else accion.textContent = "Sin WhatsApp";
       }
+      habilitarDescargas();
       const total = cuerpo.rows.length;
       obtener("resultado").textContent = total ? total + (total === 1 ? " participante" : " participantes") :
         participantes.length ? "No hay coincidencias." : "Todavía no hay participantes.";
     }
+    const botonesDescarga = document.querySelectorAll("[data-descarga]");
+    function habilitarDescargas() {
+      const sinDatos = obtener("vista-participantes").hidden ? !numeros?.length : !participantes || !cuerpo.rows.length;
+      for (const boton of botonesDescarga) boton.disabled = descargando || sinDatos;
+    }
+    function datosDescarga() {
+      if (obtener("vista-participantes").hidden) {
+        return { titulo: "Tablero de números", archivo: "rifa-marco-numeros",
+          columnas: ["Número", "Estado", "Participante", "Teléfono", "Referencia", "Vencimiento (Argentina)"],
+          anchos: [10, 26, 40, 22, 40, 30],
+          filas: numeros.map(fila => [formato(fila.numero), estados[fila.estado],
+            [fila.nombre, fila.apellido].filter(Boolean).join(" "), telefonoGuardado(fila.contacto || ""), fila.referencia || "",
+            fila.estado === "apartado" && fila.vence ? new Date(fila.vence * 1000).toLocaleString("es-AR", {timeZone:"America/Argentina/Buenos_Aires"}) : ""]),
+        };
+      }
+      return { titulo: "Participantes", archivo: "rifa-marco-participantes",
+        columnas: ["Participante", "Teléfono", "Números y reservas", "WhatsApp"], anchos: [40, 22, 70, 40],
+        filas: Array.from(cuerpo.rows, ({ cells }) => [
+          cells[0].textContent, cells[1].textContent,
+          Array.from(cells[2].children, linea => linea.textContent).join("\n"),
+          cells[3].querySelector("a")?.href || "",
+        ]),
+      };
+    }
+    for (const boton of botonesDescarga) boton.onclick = async () => {
+      const datos = datosDescarga();
+      descargando = true;
+      habilitarDescargas();
+      const estado = obtener("estado-descarga");
+      estado.textContent = "Preparando descarga…";
+      try {
+        const { descargar } = await import("https://marco-sorteo.bartoligerman497.workers.dev/descargas.js");
+        await descargar(boton.dataset.descarga, datos);
+        estado.textContent = "";
+      } catch {
+        estado.textContent = "No se pudo descargar el archivo. Volvé a intentarlo.";
+      } finally {
+        descargando = false;
+        habilitarDescargas();
+      }
+    };
     function cambiarVista() {
       const listar = location.hash === "#participantes";
       obtener("vista-tablero").hidden = listar;
@@ -340,6 +388,7 @@
       enlace.href = listar ? "#tablero" : "#participantes";
       enlace.textContent = listar ? "Volver a los números" : "Ver participantes";
       if (listar) { mostrarParticipantes(); buscar.focus(); }
+      habilitarDescargas();
     }
     buscar.addEventListener("input", mostrarParticipantes);
     window.addEventListener("hashchange", cambiarVista);
@@ -351,7 +400,9 @@
         if (!r.ok) throw Error();
         const filas = await r.json();
         if (turno !== lectura) return;
+        numeros = filas;
         participantes = agruparParticipantes(filas);
+        habilitarDescargas();
         if (!obtener("vista-participantes").hidden) mostrarParticipantes();
         obtener("tablero-marco").replaceChildren(...filas.map(fila => {
           const b = document.createElement("button");
@@ -383,7 +434,8 @@
         ubicar();
       } catch {
         if (turno !== lectura) return;
-        participantes = undefined;
+        numeros = participantes = undefined;
+        habilitarDescargas();
         cuerpo.replaceChildren();
         obtener("resultado").textContent = "No pudimos cargar los participantes. Recargá la página para reintentar.";
         aviso.textContent = "No pudimos cargar el tablero.";
