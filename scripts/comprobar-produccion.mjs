@@ -7,10 +7,8 @@ async function consultar(url) {
 
 async function comprobarAcceso(url) {
   const respuesta = await consultar(url);
-  assert.equal(respuesta.status, 302, `Se esperaba acceso privado en ${url}`);
-  const destino = new URL(respuesta.headers.get("location"));
-  assert.equal(destino.origin, "https://super-lab-0072.cloudflareaccess.com");
-  assert.equal(destino.pathname, "/cdn-cgi/access/login/" + new URL(url).hostname);
+  assert.equal(respuesta.status, 401, `Se esperaba el ingreso privado en ${url}`);
+  assert.match(await respuesta.text(), /Ingresá a la rifa/);
 }
 
 const ganadores = await consultar("https://marco-sorteo.bartoligerman497.workers.dev/api/ganadores");

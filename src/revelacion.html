@@ -6,7 +6,14 @@
   const filas = [...seccion.querySelectorAll("[data-premio]")];
   const aviso = seccion.querySelector(".mensaje-sorteo");
   const anuncio = seccion.querySelector(".anuncio");
-  const exportar = seccion.querySelector(".exportar");
+  const descargas = seccion.querySelectorAll("[data-formato]");
+  const mensajes = [
+    "¡Saliste en el primer premio! 🎉 Te ganaste el plan de tres meses de Solaz Club. Me da mucha alegría imaginar que uno de los números de esta rifa se va a transformar en tres meses de entrenamiento para vos. Ojalá disfrutes cada visita al club y encuentres un ratito para dedicarte a vos. Cuando puedas, contestame por acá y coordinamos cómo activar el plan. ¡Gracias de corazón por acompañarme! Un abrazo, Marco.",
+    "¡Ese número merece un aplauso y una buena parrilla! 🔥 Ganaste los 5 kg de asado de La Granja de Tello, el segundo premio de la rifa. Espero que los disfrutes en una mesa rodeada de tu gente, de esas donde la sobremesa dura más que el almuerzo. Gracias por participar y por darme una mano con la rifa. Escribime cuando tengas un ratito y vemos cómo coordinar la entrega. ¡Un abrazo grande! Marco.",
+    "¡Tengo una linda noticia para vos! 🎁 El tercer premio es tuyo y te llevás una prenda a elección de UEME. Lo lindo de este premio es que la elegís vos, así que ojalá encuentres esa prenda que te da ganas de estrenar apenas llegás a casa. Gracias por sumarte a la rifa y acompañarme. Respondeme por acá y te cuento cómo coordinamos la elección con UEME. ¡Que la disfrutes muchísimo! Marco.",
+    "¡Qué alegría escribirte con este resultado! 💪 Ganaste el cuarto premio, el combo de proteína y creatina de MAG Suplementos. Quería darte la noticia personalmente y agradecerte por haber participado. Detrás de cada número hubo alguien que decidió acompañarme, y hoy me toca devolverte un poquito de ese cariño con este premio. Cuando puedas, mandame un mensaje y coordinamos la entrega del combo. ¡Felicitaciones y un abrazo! Marco.",
+    "¡Te ganaste un momento rico para disfrutar sin apuro! ☕ Tu número salió en el quinto premio, un desayuno o una merienda de Lo de Lola. Ya sea que prefieras arrancar el día con algo rico o hacer una pausa a la tarde, espero que lo disfrutes mucho. Gracias por ser parte de la rifa y por acompañarme. Respondeme cuando puedas y coordinamos cómo aprovechar tu premio. ¡Felicitaciones de corazón! Marco."
+  ];
   let resultados = [], listo = false, ocupado = false, lectura = 0;
   const numero = valor => String(valor).padStart(3, "0");
   const animaciones = new WeakMap();
@@ -79,9 +86,15 @@
       }
       if (panel) {
         const boton = fila.querySelector("button");
-        boton.textContent = ganador ? "Eliminar resultado" : "Sortear premio";
-        boton.disabled = ocupado;
-        boton.setAttribute("aria-label", boton.textContent + " " + premio);
+        boton.hidden = !!ganador;
+        boton.disabled = ocupado || !!ganador;
+        const enlace = fila.querySelector(".contactar");
+        enlace.hidden = !ganador || !/^[1-9]\d{6,14}$/.test(ganador.contacto);
+        if (!enlace.hidden) {
+          const saludo = "¡Hola, " + ganador.nombre.split(" ")[0] + "! Soy Marco. Te escribo por el número " + numero(ganador.numero) + " de la rifa.\n\n";
+          enlace.href = "https://wa.me/" + ganador.contacto + "?text=" + encodeURIComponent(saludo + mensajes[premio - 1]);
+          enlace.setAttribute("aria-label", "Escribirle a " + ganador.nombre + " por WhatsApp");
+        }
       }
     }
     const ultimo = [...nuevos].sort((a,b) => b.fecha.localeCompare(a.fecha))[0];
@@ -92,7 +105,7 @@
       if (listo && ultimo) { void anuncio.offsetWidth; anuncio.classList.add("entrada"); }
     }
     seccion.querySelector(".avance").textContent = ultimo ? ultimo.premio + ".º premio · " + nuevos.length + " de 5 sorteados" : "A la espera del primer ganador";
-    if (exportar) exportar.disabled = !nuevos.length;
+    for (const boton of descargas) boton.disabled = !nuevos.length;
     if (fiesta && listo) {
       pendientes = pendientes.filter(g => nuevos.some(n => n.id === g.id));
       pendientes.push(...nuevos.filter(n => !resultados.some(g => g.id === n.id)).sort((a,b) => a.fecha.localeCompare(b.fecha)));
@@ -121,23 +134,27 @@
       if (ocupado || !listo) return;
       const premio = Number(fila.dataset.premio);
       const previo = resultados.find(g => g.premio === premio);
-      if (previo && !confirm("¿Eliminar el resultado del premio " + premio + " de la página pública?")) return;
+      if (previo) return;
       ocupado = true; ++lectura;
       for (const boton of seccion.querySelectorAll(".accion-sorteo")) boton.disabled = true;
       aviso.dataset.error = "";
       try {
         const respuesta = await fetch(base, {method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({premio,accion:previo ? "eliminar" : "sortear",id:previo?.id})});
+          body:JSON.stringify({premio,accion:"sortear"})});
         aviso.textContent = await respuesta.json();
       } catch { aviso.textContent = "Verificá el resultado antes de volver a intentar."; }
       finally { ocupado = false; listo = true; await refrescar(); }
     });
   }
-  exportar?.addEventListener("click", () => {
-    const datos = resultados.map(g => ({...g, descripcion: filas[g.premio-1].querySelector(".premio-nombre strong").textContent}));
-    const url = URL.createObjectURL(new Blob([JSON.stringify({metodo:"Web Crypto con muestreo por rechazo",ganadores:datos},null,2)],{type:"application/json"}));
-    const enlace = document.createElement("a"); enlace.href = url; enlace.download = "ganadores-rifa-marco.json"; enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url),1000);
+  for (const boton of descargas) boton.addEventListener("click", async () => {
+    try {
+      const { descargar } = await import("https://marco-sorteo.bartoligerman497.workers.dev/descargas.js");
+      const filasActa = resultados.map(g => {
+        const premio = filas[g.premio - 1].querySelector(".premio-nombre");
+        return [String(g.premio), premio.querySelector("strong").textContent, premio.querySelector("small").textContent, numero(g.numero), g.nombre];
+      });
+      await descargar(boton.dataset.formato, {titulo:"Ganadores", columnas:["Puesto", "Premio", "Auspicia", "Número", "Ganador"], anchos:[10, 28, 24, 12, 34], filas:filasActa, archivo:"ganadores-rifa-marco"});
+    } catch { aviso.textContent = "No se pudo descargar el archivo. Volvé a intentarlo."; }
   });
   async function seguir() { await refrescar(); setTimeout(seguir, 4000); }
   document.addEventListener("visibilitychange", refrescar);

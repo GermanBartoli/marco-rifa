@@ -14,6 +14,8 @@
 #ganadores .resultado-premio{text-align:right}#ganadores .boleto{display:block;font:700 .83rem/1.5 monospace;color:#385875}#ganadores [hidden]{display:none!important}
 #ganadores li:not(.resuelto) .titular{font-size:.95rem;font-weight:400;color:#526174}
 #ganadores .info-sorteo{padding:16px 0}#ganadores .info-sorteo p{max-width:76ch}
+#ganadores .contactar{padding:.65rem 1rem;background:#185536;color:white;text-decoration:none;border-radius:3px;font-weight:600}
+#ganadores .descargas-ganadores{display:flex;flex-wrap:wrap;gap:10px}
 #ganadores .mensaje-sorteo:empty{display:none}
 #ganadores[data-panel=true] li{grid-template-columns:45px 76px 1fr 1fr auto}
 #ganadores button{padding:.65rem 1rem;cursor:pointer;background:var(--tinta);color:white;border:0;border-radius:3px;font:inherit}#ganadores button:disabled{opacity:.55;cursor:default}
@@ -21,7 +23,7 @@
 #ganadores .revelado .titular,#ganadores .entrada{display:block;animation:nombre-premio .9s both}
 @keyframes barrido-premio{0%{transform:translateX(-100%)}35%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 @keyframes nombre-premio{0%{opacity:0;transform:translateY(16px)}35%{opacity:0}100%{opacity:1;transform:none}}
-@media(max-width:650px){#ganadores .escenario{min-height:190px}#ganadores .marcador{max-width:79%}#ganadores li,#ganadores[data-panel=true] li{grid-template-columns:32px 45px 1fr;gap:5px 10px}#ganadores li img{width:45px;height:45px}#ganadores .resultado-premio{grid-column:3;text-align:left}#ganadores .accion-sorteo{grid-column:3;justify-self:start}}
+@media(max-width:650px){#ganadores .escenario{min-height:190px}#ganadores .marcador{max-width:79%}#ganadores li,#ganadores[data-panel=true] li{grid-template-columns:32px 45px 1fr;gap:5px 10px}#ganadores li img{width:45px;height:45px}#ganadores .resultado-premio{grid-column:3;text-align:left}#ganadores .accion-sorteo,#ganadores .contactar{grid-column:3;justify-self:start}}
 @media(prefers-reduced-motion:reduce){#ganadores *,#ganadores :before{animation:none!important}}
 
 #ganadores .celebracion {

@@ -183,10 +183,12 @@ test("Edición, disponibilidad, vencimiento y confirmación de pago", async t =>
   assert.equal(ganadora.nombre.startsWith("Ana"), true);
   assert.equal("contacto" in ganadora, false);
   assert.equal((await operar(2, "sortear")).status, 409);
-  assert.equal((await operar(1, "eliminar", "desactualizado")).status, 409);
-  assert.equal((await operar(1, "eliminar", ganadora.id)).status, 200);
-  assert.deepEqual(await leerGanadores(), []);
-  for (let premio = 1; premio <= 5; premio++) {
+  assert.equal((await operar(1, "eliminar", ganadora.id)).status, 400);
+  assert.equal((await operar(1, "sortear")).status, 409);
+  assert.deepEqual(await leerGanadores(), [ganadora]);
+  const privados = await (await pedir("/admin/ganadores/datos", undefined, true)).json();
+  assert.equal(privados[0].contacto, "5491111111111");
+  for (let premio = 2; premio <= 5; premio++) {
     sqlite.prepare("UPDATE marco_rifa_numeros SET estado='pagado',nombre='Prueba',contacto=? WHERE numero=?").run("549222222222" + premio, 10 + premio);
     assert.equal((await operar(premio, "sortear")).status, 201);
     assert.equal((await operar(premio, "sortear")).status, 409);

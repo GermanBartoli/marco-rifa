@@ -12,22 +12,18 @@ const camposPublicos = "premio, numero, nombre, id, participantes_numeros AS num
 const responder = (valor: unknown, status = 200) =>
   Response.json(valor, { status, headers: { "Cache-Control": "no-store" } });
 
-export async function resultados(db: D1Database) {
+export async function resultados(db: D1Database, privado = false) {
   await preparar(db);
-  const filas = await db.prepare("SELECT " + camposPublicos + " FROM marco_rifa_ganadores ORDER BY premio").all();
+  const filas = await db.prepare("SELECT " + camposPublicos + (privado ? ", contacto" : "") + " FROM marco_rifa_ganadores ORDER BY premio").all();
   return responder(filas.results);
 }
 
 export async function operarSorteo(req: Request, db: D1Database) {
-  const datos = await req.json<{ premio: number; accion: string; id?: string }>().catch(() => null);
+  const datos = await req.json<{ premio: number; accion: string }>().catch(() => null);
   if (!datos || !Number.isInteger(datos.premio) || datos.premio < 1 || datos.premio > 5)
     return responder("Elegí uno de los cinco premios.", 400);
   await preparar(db);
-  const { premio, accion, id } = datos;
-  if (accion === "eliminar" && typeof id === "string") {
-    const borrado = await db.prepare("DELETE FROM marco_rifa_ganadores WHERE premio=? AND id=?").bind(premio, id).run();
-    return borrado.meta.changes ? responder("Resultado eliminado.") : responder("El resultado ya cambió.", 409);
-  }
+  const { premio, accion } = datos;
   if (accion !== "sortear") return responder("Acción inválida.", 400);
   // La selección y la exclusión de ganadores se resuelven en una única escritura.
   const consulta = db.prepare(`WITH elegibles AS MATERIALIZED (

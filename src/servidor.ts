@@ -144,7 +144,7 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
         },
       });
     if (leer && ruta === "/admin/ganadores") return recurso(panelGanadores, "text/html");
-    if (leer && ruta === "/admin/ganadores/datos") return resultados(env.DB);
+    if (leer && ruta === "/admin/ganadores/datos") return resultados(env.DB, true);
     if (ejecutar && ruta === "/admin/ganadores") return operarSorteo(req, env.DB);
     if (leer && ruta === "/admin") return recurso(panel.replace("/*ESTADOS*/null", JSON.stringify(estados)), "text/html");
     if (ejecutar && ruta === "/admin/inicializar") {
