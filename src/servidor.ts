@@ -176,25 +176,27 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
       if (datos.seleccion !== undefined) {
         const seleccion = datos.seleccion;
         if (!comprador || !["reservar", "revisar", "pagar"].includes(accion) ||
-            !Array.isArray(seleccion) || seleccion.length < 1 || seleccion.length > 20 ||
+            !Array.isArray(seleccion) || seleccion.length < 1 || seleccion.length > 80 ||
             !seleccion.every(f => f && Number.isInteger(f.numero) && f.numero > 0 && Number.isInteger(f.version)) ||
             new Set(seleccion.map(f => f.numero)).size !== seleccion.length)
-          return json("Elegí entre uno y veinte números disponibles y revisá los datos.", 400);
-        const pares = seleccion.map(() => "(?,?)").join(",");
+          return json("Elegí entre 1 y 80 números disponibles y revisá los datos.", 400);
+        const pares = JSON.stringify(seleccion.map(f => [f.numero, f.version]));
         const resultado = await env.DB.prepare(
           `WITH elegibles AS MATERIALIZED (
-             SELECT numero FROM marco_rifa_numeros WHERE edicion=1 AND (numero,version) IN (VALUES ${pares})
+             SELECT numero FROM marco_rifa_numeros WHERE edicion=1 AND (numero,version) IN (
+               SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?)
+             )
              AND (${activo})='disponible'
            )
            UPDATE marco_rifa_numeros SET ${cambios[accion]}, nombre=?, apellido=?, contacto=?,
              referencia=?, origen=NULL, version=version+1
            WHERE edicion=1 AND numero IN (SELECT numero FROM elegibles)
              AND (SELECT count(*) FROM elegibles)=?
-             AND (SELECT count(*) FROM marco_rifa_numeros WHERE edicion=1 AND contacto=? AND (${activo})!='disponible') + ? <= 20`,
-        ).bind(...seleccion.flatMap(f => [f.numero, f.version]), comprador.nombre, comprador.apellido,
+             AND (SELECT count(*) FROM marco_rifa_numeros WHERE edicion=1 AND contacto=? AND (${activo})!='disponible') + ? <= 80`,
+        ).bind(pares, comprador.nombre, comprador.apellido,
           comprador.contacto, crypto.randomUUID(), seleccion.length, comprador.contacto, seleccion.length).run();
         return resultado.meta.changes ? json("Actualizado.") :
-          json("Algún número cambió o el comprador supera el límite de veinte números por WhatsApp.", 409);
+          json("Algún número cambió o el comprador supera el límite de 80 números por WhatsApp.", 409);
       }
       const campos = [cambios[accion], "version=version+1"];
       const valores: (string | number)[] = [];
@@ -217,7 +219,7 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
       else { condiciones += " AND version=?"; valores.push(datos.version); }
       if (comprador && accion !== "liberar") {
         condiciones += ` AND (SELECT count(*) FROM marco_rifa_numeros WHERE edicion=1 AND numero!=?
-          AND contacto=? AND (${activo})!='disponible') < 20`;
+          AND contacto=? AND (${activo})!='disponible') < 80`;
         valores.push(numero, comprador.contacto);
       }
       const resultado = await env.DB.prepare(
@@ -325,11 +327,11 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
     if (
       !Array.isArray(numeros) ||
       numeros.length < 1 ||
-      numeros.length > 20 ||
+      numeros.length > 80 ||
       !numeros.every((n) => Number.isInteger(n) && n > 0) ||
       new Set(numeros).size !== numeros.length ||
       !comprador
-    ) return json("Elegí entre uno y veinte números y revisá tus datos.", 400);
+    ) return json("Elegí entre 1 y 80 números y revisá tus datos.", 400);
     const origen = Array.from(
       await huella(
         env.CLAVE_MARCO +
@@ -348,7 +350,7 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
       WHERE edicion=1 AND numero IN (SELECT numero FROM elegibles)
       AND (SELECT count(*) FROM elegibles)=?
       AND EXISTS (SELECT 1 FROM marco_rifa_ediciones WHERE id=1 AND abierta=1 AND instrucciones!='')
-      AND (SELECT count(*) FROM marco_rifa_numeros WHERE edicion=1 AND contacto=? AND (${activo})!='disponible') + ? <= 20`,
+      AND (SELECT count(*) FROM marco_rifa_numeros WHERE edicion=1 AND contacto=? AND (${activo})!='disponible') + ? <= 80`,
     )
       .bind(
         ...numeros,
@@ -365,7 +367,7 @@ async function atender(req: Request, env: Entorno): Promise<Response> {
           alias: /\bAlias\s*:\s*([\w.-]+)/i.exec(String(edicion.instrucciones))?.[1].replace(/\.$/, "") || "",
         }, 201)
       : json(
-          "Algún número ya está ocupado o la selección supera el límite de veinte números por WhatsApp.",
+          "Algún número ya está ocupado o la selección supera el límite de 80 números por WhatsApp.",
           409,
         );
   }
