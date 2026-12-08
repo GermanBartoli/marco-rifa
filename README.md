@@ -1,6 +1,23 @@
-# Sorteo de Marco
+<p align="center"><img src="src/favicon.svg" alt="Sorteo de Marco" width="104" /></p>
 
-Tablero del sorteo a beneficio de Marco con 200 números.
+<h1 align="center">Sorteo de Marco</h1>
+
+<p align="center"><strong>Tablero del sorteo a beneficio de Marco con 200 números.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/GermanBartoli/marco-rifa/releases"><img src="https://img.shields.io/github/v/release/GermanBartoli/marco-rifa?label=versión&amp;style=flat-square&amp;color=26588d" alt="Última versión publicada" /></a>
+  <img src="https://img.shields.io/badge/Proyecto-Cloudflare%20Workers-26588d?style=flat-square" alt="Proyecto · Cloudflare Workers" />
+  <img src="https://img.shields.io/badge/Funci%C3%B3n-200%20n%C3%BAmeros-26588d?style=flat-square" alt="Función · 200 números" />
+  <img src="https://img.shields.io/badge/Funci%C3%B3n-Reservas-26588d?style=flat-square" alt="Función · Reservas" />
+</p>
+
+<p align="center">
+  <a href="https://marco-sorteo.bartoligerman497.workers.dev/">Abrir el sitio</a> ·
+  <a href="#desarrollo">Desarrollo</a> ·
+  <a href="#administración">Administración</a>
+</p>
+
+![Sorteo de Marco](originales/portada-social.jpg)
 
 La dirección pública es https://marco-sorteo.bartoligerman497.workers.dev/. El Worker de esa dirección reenvía las solicitudes al servicio existente mediante el enlace privado SORTEO.
 
