@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/GermanBartoli/marco-rifa/releases"><img src="https://img.shields.io/github/v/release/GermanBartoli/marco-rifa?label=versi%C3%B3n&amp;style=flat-square&amp;color=26588d" alt="Última versión publicada" /></a>
-  <img src="https://img.shields.io/badge/Proyecto-Cloudflare%20Workers-26588d?style=flat-square" alt="Proyecto · Cloudflare Workers" />
+  <img src="https://img.shields.io/badge/Tecnolog%C3%ADa-TypeScript%20%2B%20Cloudflare%20Workers-26588d?style=flat-square" alt="Tecnología · TypeScript + Cloudflare Workers" />
   <img src="https://img.shields.io/badge/Funci%C3%B3n-200%20n%C3%BAmeros-26588d?style=flat-square" alt="Función · 200 números" />
   <img src="https://img.shields.io/badge/Funci%C3%B3n-Reservas-26588d?style=flat-square" alt="Función · Reservas" />
 </p>
