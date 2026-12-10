@@ -15,5 +15,8 @@
     "jspdf-autotable": "^5.0.9",
     "typescript": "^7.0.2",
     "write-excel-file": "^4.1.10"
+  },
+  "overrides": {
+    "minimatch": "11.0.12"
   }
 }
