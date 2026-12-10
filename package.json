@@ -17,6 +17,15 @@
     "write-excel-file": "^4.1.10"
   },
   "overrides": {
-    "minimatch": "11.0.12"
+    "minimatch": "11.0.12",
+    "@babel/runtime": "8.1.5",
+    "balanced-match": "5.0.0",
+    "canvg": "4.0.3",
+    "event-target-shim": "6.0.2",
+    "fast-png": "8.0.0",
+    "readdir-glob": "4.0.0",
+    "stackblur-canvas": "3.0.1",
+    "svg-pathdata": "9.0.0",
+    "undici-types": "8.14.1"
   }
 }
