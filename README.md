@@ -27,7 +27,7 @@ Node.js 24 y TypeScript. Ejecutar `npm ci`, `npm run build` y `npm test`. El Wor
 
 ## Administración
 
-El panel `/admin` abre Bóveda Bartoli. Cloudflare Access verifica el correo y el panel comprueba el permiso de rifa antes de consultar las reservas mediante un enlace privado entre Workers. La inicialización autenticada aplica `db/inicial.sql` de forma idempotente en la D1 dedicada `marco-rifa`. Todas las tablas propias llevan el prefijo marco_rifa_.
+El panel `/admin` abre Bóveda Bartoli. Cloudflare Access verifica el correo. Luego Marco ingresa con el usuario y la contraseña de la rifa, y el panel comprueba su permiso antes de consultar las reservas mediante un enlace privado entre Workers. La inicialización autenticada aplica `db/inicial.sql` de forma idempotente en la D1 dedicada `marco-rifa`. Todas las tablas propias llevan el prefijo marco_rifa_.
 
 Para actualizar una base anterior a la versión 1.12, aplicar una vez `db/actualizacion-estados.sql` antes de publicar. Las bases nuevas ya incorporan estas columnas.
 

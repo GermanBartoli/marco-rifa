@@ -4,11 +4,12 @@ async function consultar(url) {
   return fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15000) });
 }
 
-
 async function comprobarAcceso(url) {
   const respuesta = await consultar(url);
-  assert.equal(respuesta.status, 401, `Se esperaba el ingreso privado en ${url}`);
-  assert.match(await respuesta.text(), /Ingresá a la rifa/);
+  assert.equal(respuesta.status, 302, "Cloudflare Access debe verificar el acceso al panel");
+  const destino = new URL(respuesta.headers.get("location"));
+  assert.equal(destino.origin, "https://super-lab-0072.cloudflareaccess.com");
+  assert.equal(destino.pathname, "/cdn-cgi/access/login/" + new URL(url).hostname);
 }
 
 const ganadores = await consultar("https://marco-sorteo.bartoligerman497.workers.dev/api/ganadores");
