@@ -18,7 +18,8 @@
   },
   "overrides": {
     "minimatch": "11.0.12",
-    "@babel/runtime": "8.1.5",
+    "@babel/runtime": "8.1.7",
+    "archiver-node": "9.0.0",
     "balanced-match": "5.0.0",
     "canvg": "4.0.3",
     "event-target-shim": "6.0.2",
