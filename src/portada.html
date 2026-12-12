@@ -32,6 +32,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       html.restaurando { visibility: hidden; scroll-behavior: auto; }
+      #numeros:has(.espacio) #cuenta:empty::before { content: "200 de 200 disponibles"; visibility: hidden; }
+      #grilla > .espacio { min-height: 36px; }
     </style>
     <script>
       const clavePosicion = () => "sorteo.posicion:" + location.pathname + location.search + location.hash;
@@ -55,6 +57,51 @@
       });
     </script>
     <link rel="stylesheet" href="/pista.css" />
+    <style>
+      .reservar-fotos #ganadores li img, .reservar-fotos #premios .medio img { display: none; }
+      .esperar-marcas #marcas .foto-socio::before { content: none; mask: none; }
+      img[data-origen] { opacity: 0; }
+    </style>
+    <script>
+      if ("IntersectionObserver" in window) {
+        const raiz = document.documentElement;
+        const mostrarMarcas = () => raiz.classList.remove("esperar-marcas");
+        const mostrar = (foto) => {
+          if (foto.id === "marcas") return mostrarMarcas();
+          if (!foto.dataset.origen) return;
+          foto.src = foto.dataset.origen;
+          delete foto.dataset.origen;
+        };
+        const mostrarTodo = () => {
+          document.querySelectorAll("img[data-origen]").forEach(mostrar);
+          mostrarMarcas();
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+          try {
+            const cerca = new IntersectionObserver((entradas) => {
+              for (const entrada of entradas) if (entrada.isIntersecting) {
+                mostrar(entrada.target);
+                cerca.unobserve(entrada.target);
+              }
+            }, { rootMargin: "240px 0px" });
+            const marcas = document.getElementById("marcas");
+            if (marcas) {
+              cerca.observe(marcas);
+              marcas.addEventListener("focusin", mostrarMarcas, { once: true });
+            }
+            for (const foto of document.querySelectorAll("#ganadores li img, #premios .medio img")) {
+              cerca.observe(foto);
+              foto.dataset.origen = foto.getAttribute("src");
+              foto.removeAttribute("src");
+              foto.closest("a")?.addEventListener("focus", () => mostrar(foto), { once: true });
+            }
+          } catch { mostrarTodo(); }
+          finally { raiz.classList.remove("reservar-fotos"); }
+        });
+        addEventListener("beforeprint", mostrarTodo);
+        raiz.classList.add("reservar-fotos", "esperar-marcas");
+      }
+    </script>
   </head>
   <body id="inicio">
     <div id="lectura" aria-hidden="true"></div>
@@ -694,7 +741,18 @@
         else uno(".fecha h2").textContent = "Llegó la hora del sorteo";
       }
       actualizarReloj();
-      const videos = new IntersectionObserver((registros) => {
+      // Los efectos son opcionales. El tablero y los controles de video funcionan sin ellos.
+      function observar(elementos, actualizar, opciones) {
+        if (typeof IntersectionObserver !== "function") return;
+        let observador;
+        try {
+          observador = new IntersectionObserver(actualizar, opciones);
+          elementos.forEach((elemento) => observador.observe(elemento));
+        } catch {
+          observador?.disconnect();
+        }
+      }
+      observar(todos(".videos-marcas video"), (registros, videos) => {
         for (const { target: video, isIntersecting } of registros) {
           if (!isIntersecting) continue;
           videos.unobserve(video);
@@ -704,15 +762,13 @@
           }
         }
       }, { rootMargin: "350px 0px" });
-      todos(".videos-marcas video").forEach((video) => videos.observe(video));
-      const entradas = new IntersectionObserver((registros) => {
+      observar(todos(".fin"), (registros, entradas) => {
         for (const registro of registros)
           if (registro.isIntersecting) {
             registro.target.classList.add("presente");
             entradas.unobserve(registro.target);
           }
       });
-      todos(".fin").forEach((seccion) => entradas.observe(seccion));
       let actual = 0;
       function activar(indice, desplazar = false) {
         actual = (indice + premios.length) % premios.length;
@@ -830,11 +886,11 @@
         )
           raf = requestAnimationFrame(animar);
       }
-      new IntersectionObserver(([e]) => {
+      observar([ventana], ([e]) => {
         visible = e.isIntersecting;
         if (visible) uno(".franja").classList.add("en-vista");
         sincronizar();
-      }).observe(ventana);
+      });
       ventana.addEventListener("focusin", (evento) => {
         sincronizar();
         if (evento.target.matches(".socio:focus-visible")) {
@@ -951,6 +1007,7 @@
         if (mismo) mismo.focus({ preventScroll: true });
         else (grilla.querySelector('[tabindex="0"]') || $("libres")).focus();
       }
+      const errorTablero = "No se pudo actualizar el tablero. Reintentando…";
       let cargando = false;
       async function cargar() {
         if (cargando) return;
@@ -968,15 +1025,17 @@
           $("modo").textContent = edicion.abierta ? "Reservas abiertas." : "La edición está cerrada.";
           $("cuenta").textContent = numeros.filter(n => n.estado === "disponible").length + " de " + numeros.length + " disponibles";
           if (ocupados.length) $("aviso").textContent = "Ya se ocuparon: " + ocupados.map(formatoNumero).join(", ");
+          else if ($("aviso").textContent === errorTablero) $("aviso").textContent = "";
           sincronizarSeleccion();
           $("grilla").style.minHeight = "";
           if (foco) enfocarNumero(foco);
           else if (revisando && !seleccion.size) enfocarNumero(ultimoNumero);
         } catch {
-          $("aviso").textContent = "No se pudo actualizar el tablero. Reintentando…";
+          if (!numeros.length) grilla.replaceChildren();
+          $("aviso").textContent = errorTablero;
         } finally { cargando = false; }
       }
-      $("libres").onchange = dibujar;
+      $("libres").onchange = () => { if (numeros.length) dibujar(); };
       $("revisar").onclick = () => {
         $("resultado").textContent = "";
         sincronizarSeleccion();
@@ -1040,6 +1099,8 @@
         }
         finally { enviando = false; boton.disabled = false; }
       };
+      // Reservar las filas antes de que el navegador ubique enlaces como #premios.
+      grilla.innerHTML = '<span class="espacio" aria-hidden="true"></span>'.repeat(200);
       const tableroInicial = cargar();
       if (raiz.classList.contains("restaurando")) {
         $("grilla").style.minHeight = alturaGrilla + "px";
