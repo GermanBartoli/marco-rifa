@@ -142,7 +142,8 @@
           ><label><input type="checkbox" id="libres" /> Solo disponibles</label>
         </div>
         <div class="selector-numeros">
-          <div id="grilla" class="grilla"></div>
+          <p id="ayuda-numeros">Con teclado, usá las flechas para moverte, Espacio para elegir y Tab para salir.</p>
+          <div id="grilla" class="grilla" role="toolbar" aria-label="Números del sorteo" aria-describedby="ayuda-numeros"></div>
           <div id="paso-tablero" hidden>
             <span aria-live="polite"><strong id="cantidad-elegida"></strong><small id="resumen"></small></span>
             <button id="revisar" type="button">Continuar <span aria-hidden="true">→</span></button>
@@ -162,7 +163,7 @@
             ><button id="despues" aria-label="Premio siguiente">→</button>
           </div>
         </div>
-        <div class="paneles" aria-label="Galería de premios">
+        <div class="paneles" role="group" aria-label="Galería de premios">
           <article class="premio p0 activo">
             <a
               class="elegir"
@@ -494,21 +495,21 @@
           ></iframe>
         </div>
       </section>
+      <a
+        class="floating-whatsapp"
+        href="https://wa.me/5493516776352?text=Hola%2C%20Marco.%20Vi%20el%20sorteo%20para%20ayudarte%20a%20competir%20y%20quer%C3%ADa%20consultarte%20por%20los%20n%C3%BAmeros."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Consultar a Marco por WhatsApp sobre el sorteo"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4.1Z"
+          />
+          <path
+            d="M8.1 7.5c-.5 0-1 .7-1 1.4 0 2.7 4 6.7 6.7 6.7.7 0 1.4-.5 1.4-1l-2-1.2-.9.7a8 8 0 0 1-3.4-3.4l.7-.9-1.2-2.3Z"
+          /></svg
+      ></a>
     </main>
-    <a
-      class="floating-whatsapp"
-      href="https://wa.me/5493516776352?text=Hola%2C%20Marco.%20Vi%20el%20sorteo%20para%20ayudarte%20a%20competir%20y%20quer%C3%ADa%20consultarte%20por%20los%20n%C3%BAmeros."
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Consultar a Marco por WhatsApp sobre el sorteo"
-      ><svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4.1Z"
-        />
-        <path
-          d="M8.1 7.5c-.5 0-1 .7-1 1.4 0 2.7 4 6.7 6.7 6.7.7 0 1.4-.5 1.4-1l-2-1.2-.9.7a8 8 0 0 1-3.4-3.4l.7-.9-1.2-2.3Z"
-        /></svg
-    ></a>
     <footer class="ancho">
       <div>
         <strong>Sorteo de Marco</strong>
@@ -531,15 +532,15 @@
           >Consultas por WhatsApp ↗</a
         >
       </nav>
+      <a
+        id="subir"
+        href="#inicio"
+        aria-label="Volver arriba"
+        title="Volver arriba"
+        hidden
+        >↑</a
+      >
     </footer>
-    <a
-      id="subir"
-      href="#inicio"
-      aria-label="Volver arriba"
-      title="Volver arriba"
-      hidden
-      >↑</a
-    >
     <dialog id="visor-marca" aria-labelledby="nombre-visor" aria-describedby="premio-visor">
       <div class="cabecera-visor">
         <div>
@@ -886,6 +887,30 @@
         mostrarImporte(seleccion.size, seleccion.size * edicion.precio);
         dibujar();
       }
+      const grilla = $("grilla");
+      let ultimoNumero;
+      // Una sola parada de Tab. Las flechas siguen las filas que se ven en cada pantalla.
+      grilla.addEventListener("focusin", e => {
+        if (!e.target.dataset.numero) return;
+        const anterior = grilla.querySelector('[tabindex="0"]');
+        if (anterior) anterior.tabIndex = -1;
+        e.target.tabIndex = 0;
+        ultimoNumero = e.target.dataset.numero;
+      });
+      grilla.addEventListener("keydown", e => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !e.target.dataset.numero) return;
+        if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const botones = Array.from(grilla.children);
+        const posicion = botones.indexOf(e.target);
+        const columnas = getComputedStyle(grilla).gridTemplateColumns.split(" ").length;
+        const destino = {
+          ArrowLeft: posicion - 1, ArrowRight: posicion + 1,
+          ArrowUp: posicion - columnas, ArrowDown: posicion + columnas,
+          Home: 0, End: botones.length - 1
+        };
+        botones[destino[e.key]]?.focus();
+      });
       function dibujar() {
         const botones = numeros.filter(n => !$("libres").checked || n.estado === "disponible").map(n => {
           const b = document.createElement("button");
@@ -907,12 +932,18 @@
             enfocarNumero(n.numero);
           };
           b.dataset.numero = n.numero;
+          b.tabIndex = -1;
           return b;
         });
-        $("grilla").replaceChildren(...botones);
+        const entrada = botones.find(b => b.dataset.numero === ultimoNumero)
+          || botones.find(b => b.getAttribute("aria-disabled") === "false") || botones[0];
+        if (entrada) entrada.tabIndex = 0;
+        grilla.replaceChildren(...botones);
       }
       function enfocarNumero(numero) {
-        $("grilla").querySelector('[data-numero="' + numero + '"]')?.focus({ preventScroll: true });
+        const mismo = grilla.querySelector('[data-numero="' + numero + '"]');
+        if (mismo) mismo.focus({ preventScroll: true });
+        else (grilla.querySelector('[tabindex="0"]') || $("libres")).focus();
       }
       let cargando = false;
       async function cargar() {
@@ -925,6 +956,7 @@
           numeros = d.numeros;
           edicion = d.edicion;
           const foco = document.activeElement?.dataset.numero;
+          const revisando = document.activeElement === $("revisar");
           const ocupados = [...seleccion].filter(numero => !numeros.some(n => n.numero === numero && n.estado === "disponible"));
           ocupados.forEach(n => seleccion.delete(n));
           $("modo").textContent = edicion.abierta ? "Reservas abiertas." : "La edición está cerrada.";
@@ -933,6 +965,7 @@
           sincronizarSeleccion();
           $("grilla").style.minHeight = "";
           if (foco) enfocarNumero(foco);
+          else if (revisando && !seleccion.size) enfocarNumero(ultimoNumero);
         } catch {
           $("aviso").textContent = "No se pudo actualizar el tablero. Reintentando…";
         } finally { cargando = false; }

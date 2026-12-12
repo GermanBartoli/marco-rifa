@@ -1461,6 +1461,29 @@ footer nav {
     background: var(--papel);
     box-shadow: 0 -3px 12px #0002;
   }
+  #paso-tablero > span {
+    min-width: 0;
+  }
+  #resumen {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+#ayuda-numeros {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+#grilla button {
+  /* Reservar espacio para el resumen y los accesos flotantes al navegar con flechas. */
+  scroll-margin-block: 1rem 9rem;
+}
+#grilla button:focus-visible {
+  outline: 3px solid #17151f;
+  outline-offset: -4px;
+}
+#grilla button.marcado:focus-visible {
+  outline-color: white;
 }
 #grilla .marcado {
   background: var(--negro);
