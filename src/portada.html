@@ -835,7 +835,13 @@
         if (visible) uno(".franja").classList.add("en-vista");
         sincronizar();
       }).observe(ventana);
-      ["mouseenter", "mouseleave", "focusin", "focusout"].forEach((e) =>
+      ventana.addEventListener("focusin", (evento) => {
+        sincronizar();
+        if (evento.target.matches(".socio:focus-visible")) {
+          evento.target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+        }
+      });
+      ["mouseenter", "mouseleave", "focusout"].forEach((e) =>
         ventana.addEventListener(e, () => requestAnimationFrame(sincronizar)),
       );
       reducir.addEventListener("change", sincronizar);
