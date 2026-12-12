@@ -339,14 +339,14 @@
       <section id="videos" class="ancho bloque" aria-label="Videos de los patrocinadores">
         <div class="videos-marcas">
           <figure>
-            <video aria-label="Historia de UEME" width="1080" height="1920" autoplay muted loop playsinline controls>
+            <video aria-label="Historia de UEME" width="1080" height="1920" loading="lazy" preload="none" muted loop playsinline controls>
               <source src="/videos/historia-ueme.mp4?v=original" type='video/mp4; codecs="hvc1"' />
               <source src="/videos/historia-ueme.webm" type='video/webm; codecs="vp9"' />
             </video>
             <figcaption>Historia de UEME</figcaption>
           </figure>
           <figure>
-            <video aria-label="En Solaz Club" width="360" height="640" autoplay muted loop playsinline controls>
+            <video aria-label="En Solaz Club" width="360" height="640" loading="lazy" preload="none" muted loop playsinline controls>
               <source src="/videos/entrenar.mp4" type="video/mp4" />
             </video>
             <figcaption>En Solaz Club</figcaption>
@@ -693,6 +693,17 @@
         else uno(".fecha h2").textContent = "Llegó la hora del sorteo";
       }
       actualizarReloj();
+      const videos = new IntersectionObserver((registros) => {
+        for (const { target: video, isIntersecting } of registros) {
+          if (!isIntersecting) continue;
+          videos.unobserve(video);
+          if (!reducir.matches && !video.played.length) {
+            video.autoplay = true;
+            video.load();
+          }
+        }
+      }, { rootMargin: "350px 0px" });
+      todos(".videos-marcas video").forEach((video) => videos.observe(video));
       const entradas = new IntersectionObserver((registros) => {
         for (const registro of registros)
           if (registro.isIntersecting) {
