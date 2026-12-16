@@ -8,7 +8,7 @@
   },
   "type": "module",
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261211.1",
+    "@cloudflare/workers-types": "^5.20261214.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "jspdf": "^4.2.1",
@@ -18,7 +18,7 @@
   },
   "overrides": {
     "minimatch": "11.0.13",
-    "@babel/runtime": "8.1.7",
+    "@babel/runtime": "8.1.8",
     "archiver-node": "9.0.0",
     "balanced-match": "5.0.1",
     "canvg": "4.0.3",
