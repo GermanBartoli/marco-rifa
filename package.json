@@ -8,19 +8,19 @@
   },
   "type": "module",
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261214.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-    "typescript": "^7.0.2",
-    "write-excel-file": "^4.1.17"
+    "typescript": "^7.1.2",
+    "write-excel-file": "^4.1.18"
   },
   "overrides": {
-    "minimatch": "11.0.13",
+    "minimatch": "11.0.18",
     "@babel/runtime": "8.1.8",
-    "archiver-node": "9.0.0",
-    "balanced-match": "5.0.1",
+    "archiver-node": "9.0.1",
+    "balanced-match": "5.0.2",
     "canvg": "4.0.3",
     "event-target-shim": "6.0.2",
     "fast-png": "8.0.0",
