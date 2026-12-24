@@ -17,14 +17,14 @@
     "write-excel-file": "^4.1.23"
   },
   "overrides": {
-    "minimatch": "11.0.21",
+    "minimatch": "11.0.22",
     "@babel/runtime": "8.1.8",
     "archiver-node": "9.0.1",
     "balanced-match": "5.0.2",
     "canvg": "4.0.3",
     "event-target-shim": "6.0.2",
     "fast-png": "8.0.0",
-    "readdir-glob": "4.0.0",
+    "readdir-glob": "4.0.1",
     "stackblur-canvas": "3.0.1",
     "svg-pathdata": "9.0.0",
     "undici-types": "8.14.1"
