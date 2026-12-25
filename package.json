@@ -17,7 +17,7 @@
     "write-excel-file": "^4.1.23"
   },
   "overrides": {
-    "minimatch": "11.0.22",
+    "minimatch": "11.0.26",
     "@babel/runtime": "8.1.8",
     "archiver-node": "9.0.1",
     "balanced-match": "5.0.2",
