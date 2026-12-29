@@ -21,6 +21,19 @@
 
 La dirección pública es https://marco-sorteo.bartoligerman497.workers.dev/. El Worker de esa dirección reenvía las solicitudes al servicio existente mediante el enlace privado SORTEO.
 
+## Pruebas y cobertura
+
+Usá [Bun 1.5.0](https://bun.com/docs/installation) para las pruebas y conservá npm para los paquetes. Ejecutá primero `npm run build` para generar el Worker que usan las pruebas.
+
+- `npm test` ejecuta las pruebas con Bun, aisladas por archivo. `npm run test:node` ejecuta los mismos casos con Node.js.
+- `npm run lint` exige cero errores y advertencias.
+- `npm run check` valida el proyecto TypeScript con Bun. La compilación conserva la comprobación de `tsc`.
+- `npm run fmt:check` revisa los archivos JavaScript y TypeScript nuevos o modificados desde `HEAD`. `npm run fmt` aplica el formato a esos archivos completos con finales CRLF.
+- `npm run cobertura` exige un 100 % de líneas y funciones en los módulos medidos por Bun y genera `coverage/lcov.info`. La medición corresponde al Worker compilado. Los archivos que no se cargan quedan fuera del cálculo.
+- `npm run verificar` ejecuta en paralelo el análisis, los tipos y las pruebas con cobertura. GitHub Actions también verifica el formato antes de publicar.
+
+En una copia nueva sin hooks previos, ejecutá `git config --local core.hooksPath .githooks` una vez. El control previo al commit comprueba el código y el formato de los archivos preparados sin modificar el índice. Si ya usás otros hooks, integrá `.githooks/pre-commit` en tu flujo.
+
 ## Desarrollo
 
 Node.js 24 y TypeScript. Ejecutar `npm ci`, `npm run build` y `npm test`. El Worker sirve la interfaz y consulta Cloudflare D1. Cada push a main ejecuta el flujo de publicación con el secreto de GitHub `CLOUDFLARE_API_TOKEN`.

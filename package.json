@@ -3,8 +3,15 @@
   "version": "1.12.29",
   "description": "Sorteo a beneficio de Marco",
   "scripts": {
-    "test": "node --test scripts/reservas.test.mjs",
-    "build": "tsc && node scripts/compilar.mjs"
+    "test": "bun test --isolate --no-env-file --no-install ./scripts/reservas.test.mjs ./scripts/recursos.test.mjs",
+    "build": "tsc && node scripts/compilar.mjs",
+    "test:node": "node --test scripts/reservas.test.mjs scripts/recursos.test.mjs",
+    "cobertura": "bun run test --coverage",
+    "verificar": "bun run --parallel lint check cobertura",
+    "lint": "bun lint --no-script",
+    "fmt": "bun fmt --no-script --changed=HEAD \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}\"",
+    "fmt:check": "bun run fmt --check",
+    "check": "bun check --no-script"
   },
   "type": "module",
   "devDependencies": {
